@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "board_template.typ": *
 
 #show: board-slides
 
@@ -151,7 +151,7 @@
   _Kolik kilometrů měřila celá túra?_
 ]
 
-== 7: Zadání na doma
+== 7: Bonus
 
 #task[
   Tři kamarádi – Adam, Bára a Cyril – si dělili odměnu za brigádu.
