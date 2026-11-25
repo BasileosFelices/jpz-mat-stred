@@ -29,7 +29,7 @@
       )[
         #grid(
           columns: (1fr, auto),
-          [*Vstupenka ze dveří (7. hodina)*],
+          [*Vstupenka ze dveří*],
           [Jméno: #box(line(length: 4cm, stroke: 0.5pt + black))],
         )
         #v(5pt)
@@ -37,15 +37,13 @@
           columns: (1.05fr, 1fr),
           gutter: 14pt,
           [
-            *1. Chybějící sloupec:* \
-            Ve sloupcovém grafu chybí údaj pro čtvrtek, o kterém víme, že tvoří přesně $25thin\%$ všech prodaných lístků za celý týden. Ve všech ostatních dnech dohromady se prodalo $60$ lístků. Kolik lístků se prodalo ve čtvrtek?
-            #v(4pt)
+            *1.* Ve sloupcovém grafu chybí údaj pro čtvrtek, o kterém víme, že tvoří přesně $25thin\%$ všech prodaných lístků za celý týden. Ve všech ostatních dnech dohromady se prodalo $60$ lístků. Kolik lístků se prodalo ve čtvrtek?
+            #v(6pt)
             #align(right)[#dot-line(1.5cm) lístků]
           ],
           [
-            *2. Procenta bez čísel („NEŽ“ + stovka):* \
-            Anna má o $20thin\%$ méně peněz než Bára. O kolik procent má Bára více peněz než Anna?
-            #v(24pt)
+            *2.* Anna má o $20thin\%$ méně peněz než Bára. O kolik procent má Bára více peněz než Anna?
+            #v(28pt)
             #align(right)[O #dot-line(1.5cm) %]
           ],
         )
