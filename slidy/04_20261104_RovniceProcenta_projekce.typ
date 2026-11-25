@@ -4,24 +4,6 @@
   font-size: 20pt,
 )
 
-// Čistý rámeček pro úlohy
-#let task-box(title, body) = {
-  rect(
-    fill: luma(250),
-    stroke: 1pt + luma(215),
-    inset: 11pt,
-    radius: 6pt,
-    width: 100%,
-    [
-      #if title != none [
-        #text(weight: "bold", fill: aqua.darken(60%), size: 0.95em)[#title]
-        #v(4pt)
-      ]
-      #body
-    ]
-  )
-}
-
 // ======================================================================
 // 1. QR KÓD (Odkaz na materiály)
 // ======================================================================
@@ -101,7 +83,7 @@
     ],
     [
       #task-box("Rovnice B")[
-        $ x/3 + 2 = x/2 - 1 $
+        $ x/2 - 1 = (5x)/4 + 1 $
       ]
       #v(10pt)
       #task-box("Rovnice D")[
@@ -132,8 +114,8 @@
     ],
     [
       *Rovnice B:* \
-      #v(0.3em)
-      $bold(x = 18)$
+      #v(0.2em)
+      $display(bold(x = - 8/3))$
     ],
     [
       *Rovnice C:* \
@@ -155,18 +137,18 @@
 == Blok 2
 
 #[
-  #set text(size: 13.8pt)
-  #set par(leading: 0.68em)
-  #set list(spacing: 0.6em)
+  #set text(size: 16pt)
+  #set par(leading: 0.78em)
+  #set list(spacing: 0.7em)
 
   #grid(
-    columns: (1fr, 0.96fr, 1.04fr),
-    gutter: 11pt,
+    columns: (1.05fr, 1fr),
+    gutter: 16pt,
     [
       #task-box("Úloha 1: Výtvarné potřeby")[
         Učitelka koupila do výtvarné výchovy celkem 23 kusů pomůcek, skicáky a sady vodovek. Jeden skicák stál 36~Kč a jedna sada vodovek stála 45~Kč. Za celý nákup zaplatila 936~Kč. Počet koupených skicáků označte $x$.
 
-        #v(5pt)
+        #v(6pt)
         - *a)* V závislosti na $x$ vyjádřete počet koupených sad vodovek.
         - *b)* V závislosti na $x$ vyjádřete, kolik korun stály všechny sady vodovek dohromady.
         - *c)* Sestavte rovnici a vypočítejte, kolik skicáků učitelka koupila.
@@ -176,22 +158,13 @@
       #task-box("Úloha 2: Pozemek")[
         Pozemek tvaru obdélníku má obvod 84~metrů. Jeho delší strana je o 6~metrů kratší než trojnásobek kratší strany. Délku kratší strany pozemku v metrech označte $x$.
 
-        #v(5pt)
+        #v(6pt)
         - *a)* V závislosti na $x$ vyjádřete délku delší strany pozemku.
         - *b)* V závislosti na $x$ vyjádřete obvod tohoto pozemku a výraz zjednodušte.
         - *c)* Vypočítejte délku kratší i delší strany pozemku.
       ]
-    ],
-    [
-      #task-box("Úloha 3: Soutěžní test")[
-        Soutěžní test obsahoval celkem 25~otázek. Za každou správnou odpověď získal soutěžící 4~body, za každou špatnou odpověď se mu 2~body odečetly. Tomáš odpověděl na všechny otázky a získal celkem 52~bodů. Počet Tomášových *špatných* odpovědí označte $x$.
-
-        #v(5pt)
-        - *a)* V závislosti na $x$ vyjádřete počet Tomášových správných odpovědí.
-        - *b)* V závislosti na $x$ vyjádřete celkový počet bodů, které Tomáš získal, a výraz zjednodušte.
-        - *c)* Kolik otázek zodpověděl Tomáš správně?
-      ]
     ]
+    // Bonus (Soutěžní test) přesunut na rozstříhané lístečky: 04_bonusy.typ
   )
 ]
 
@@ -226,7 +199,7 @@
         delší: $bold(30 "m")$
     ],
     [
-      *Úloha 3 (Test):*
+      *Bonus (Test):*
       - *a)* $bold(25 - x)$
       - *b)* $bold(100 - 6x)$
       - *c)* $bold(17 "otázek")$ \
@@ -262,18 +235,18 @@
 == Blok 3
 
 #[
-  #set text(size: 13.2pt)
-  #set par(leading: 0.65em)
-  #set list(spacing: 0.55em)
+  #set text(size: 15.2pt)
+  #set par(leading: 0.74em)
+  #set list(spacing: 0.62em)
 
   #grid(
-    columns: (1.12fr, 0.98fr, 0.94fr),
-    gutter: 11pt,
+    columns: (1.1fr, 1fr),
+    gutter: 16pt,
     [
       #task-box("Úloha 1: Dva e-shopy")[
         Martin si chtěl koupit bundu, která stála v obou e-shopech původně stejně. První e-shop bundu zlevnil o 20~% z původní ceny, ale účtoval si 90~Kč za dopravu. Druhý e-shop stejnou bundu zlevnil o 35~% z původní ceny, ale doprava u něj stála 270~Kč. Martin zjistil, že v obou e-shopech by včetně dopravy zaplatil stejně. Původní cenu bundy v korunách označte $x$.
 
-        #v(4pt)
+        #v(5pt)
         - *a)* V závislosti na $x$ vyjádřete desetinným číslem celkovou cenu nákupu v 1.~e-shopu.
         - *b)* V závislosti na $x$ vyjádřete desetinným číslem celkovou cenu nákupu ve 2.~e-shopu.
         - *c)* Sestavte rovnici a vypočítejte původní cenu bundy.
@@ -283,21 +256,13 @@
       #task-box("Úloha 2: Lyžařský kurz")[
         Do dvou devátých tříd (9.~A a 9.~B) chodí dohromady 50~žáků. Na lyžařský kurz jelo 80~% žáků z 9.~A a 70~% žáků z 9.~B, což bylo dohromady 38~žáků. Celkový počet žáků ve třídě 9.~A označte $x$.
 
-        #v(4pt)
+        #v(5pt)
         - *a)* V závislosti na $x$ vyjádřete celkový počet žáků ve třídě 9.~B.
         - *b)* V závislosti na $x$ vyjádřete desetinným číslem počet žáků z 9.~B, kteří jeli na kurz.
         - *c)* Sestavte rovnici a vypočítejte, kolik žáků chodí do 9.~A.
       ]
-    ],
-    [
-      #task-box("Úloha 3: Učebnice")[
-        Knihkupectví nakoupilo učebnice a ke každé si přirazilo marži (zdražení) 25~% k nákupní ceně. Při prodeji pak škole poskytlo slevu 45~Kč na každou učebnici. Škola tak za 10 těchto učebnic zaplatila celkem 2~300~Kč. Nákupní cenu jedné učebnice v korunách označte $x$.
-
-        #v(4pt)
-        - *a)* V závislosti na $x$ vyjádřete cenu jedné učebnice pro školu.
-        - *b)* Vypočítejte nákupní cenu jedné učebnice.
-      ]
     ]
+    // Bonus (Učebnice) přesunut na rozstříhané lístečky: 04_bonusy.typ
   )
 ]
 
@@ -330,7 +295,7 @@
       - *c)* $bold(30 "žáků")$
     ],
     [
-      *Úloha 3 (Učebnice):*
+      *Bonus (Učebnice):*
       - *a)* $bold(1","25x - 45)$
       - *b)* $bold(220 "Kč")$
     ]
@@ -341,7 +306,7 @@
 // 10. EXIT TICKET
 // ======================================================================
 
-== Exit Ticket
+== Závěr
 
 #[
   #set text(size: 17pt)

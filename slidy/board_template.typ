@@ -51,8 +51,8 @@
 #let task(body, ..args) = {
   let questions = args.pos().at(0, default: none)
   rect(
-    fill: luma(248),
-    stroke: 1pt + luma(220),
+    fill: none,
+    stroke: 1pt + luma(205),
     inset: 16pt,
     radius: 6pt,
     width: 100%,
@@ -62,6 +62,24 @@
     v(1.1em)
     questions
   }
+}
+
+/// Čistý rámeček s volitelným nadpisem pro mřížky úloh (bez podbarvení)
+#let task-box(title, body, inset: 11pt) = {
+  rect(
+    fill: none,
+    stroke: 1pt + luma(205),
+    inset: inset,
+    radius: 6pt,
+    width: 100%,
+    [
+      #if title != none [
+        #text(weight: "bold", fill: aqua.darken(60%), size: 0.95em)[#title]
+        #v(4pt)
+      ]
+      #body
+    ],
+  )
 }
 
 /// Zkratka pro dvou-sloupcové rozcvičky: vlevo zadání, vpravo po kliknutí (#pause) řešení
