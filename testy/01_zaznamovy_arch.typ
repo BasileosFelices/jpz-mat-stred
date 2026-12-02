@@ -57,7 +57,7 @@
 
 // Rohový štítek v levém horním rohu bílého pole
 #let corner-tag(body) = box(
-  fill: luma(246),
+  fill: white,
   stroke: (right: 0.55pt + black, bottom: 0.55pt + black),
   inset: (x: 5pt, y: 2.5pt),
   text(size: 8.2pt)[#body],
@@ -144,8 +144,8 @@
   )
 }
 
-// Křížkovací čtvereček 6 × 6 mm na šedém pozadí (čistě bílý, tenoučký okraj pro tisk)
-#let bubble() = rect(width: 6mm, height: 6mm, fill: white, stroke: 0.3pt + luma(165))
+// Křížkovací čtvereček 6 × 6 mm na bílém pozadí s ostrým černým rámečkem
+#let bubble() = rect(width: 6mm, height: 6mm, fill: white, stroke: 0.75pt + black)
 
 // Hlavní číslo úlohy v levém úzkém sloupci (7.5 mm)
 #let outer-num(n) = align(left + top)[
@@ -185,8 +185,8 @@
 // Instrukční rámeček
 #rect(
   width: 100%,
-  fill: luma(244),
-  stroke: 0.6pt + luma(140),
+  fill: white,
+  stroke: 0.65pt + black,
   inset: (x: 9pt, y: 5pt),
   text(size: 8.3pt)[
     #set par(leading: 0.45em)
@@ -335,11 +335,11 @@
 )
 #v(6pt)
 
-// --- ŠEDÝ KŘÍŽKOVACÍ BLOK (ÚLOHY 7–11) ---
+// --- KŘÍŽKOVACÍ BLOK (ÚLOHY 7–11) ---
 #rect(
   width: 100%,
-  fill: luma(218),
-  stroke: 0.6pt + luma(150),
+  fill: white,
+  stroke: 0.75pt + black,
   inset: (x: 11mm, y: 9mm),
   radius: 0pt,
   {
@@ -417,14 +417,14 @@
 
 // --- BODOVACÍ TABULKA PRO UČITELE (dole nad zápatím) ---
 #v(1fr)
-#text(size: 8.2pt, weight: "bold", fill: luma(70))[HODNOCENÍ TESTU)]
+#text(size: 8.2pt, weight: "bold", fill: luma(70))[HODNOCENÍ TESTU]
 #v(3pt)
 #table(
   columns: (2.1cm, ..((1fr,) * 11), 1.55cm),
   align: center + horizon,
-  stroke: 0.6pt + luma(90),
+  stroke: 0.65pt + black,
   inset: (x: 3pt, y: 5pt),
-  fill: (col, row) => if row == 0 { luma(236) } else if col == 12 { luma(246) } else { white },
+  fill: white,
   table.header(
     [*Úloha*], [*1*], [*2*],
     [*3*], [*4*], [*5*],

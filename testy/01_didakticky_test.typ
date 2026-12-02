@@ -76,7 +76,7 @@
   rect(
     width: 100%,
     stroke: 0.8pt + black,
-    fill: luma(250),
+    fill: white,
     inset: (x: 10pt, y: inset-y),
     radius: 0pt,
     [
@@ -92,8 +92,8 @@
 #let instruction-banner(body) = {
   rect(
     width: 100%,
-    fill: luma(238),
-    stroke: (left: 2.5pt + black, rest: 0.5pt + luma(170)),
+    fill: white,
+    stroke: (left: 2.5pt + black, rest: 0.6pt + black),
     inset: (x: 9pt, y: 4.5pt),
     radius: 0pt,
     text(size: 9pt)[#body],
@@ -275,10 +275,10 @@
   let S = (cx, cy)
 
   box(width: W, height: H, {
-    // 1. Obloučky úhlů (pod hlavními čarami, jemně tónované)
-    angle-arc(V2.at(0), V2.at(1), 0.76cm, 180, 234, stroke: 0.85pt + black, fill: luma(228))
-    angle-arc(V3.at(0), V3.at(1), 1.52cm, -72, -54, stroke: 0.85pt + black, fill: luma(228))
-    angle-arc(S.at(0), S.at(1), 0.68cm, -90, 54, stroke: 0.85pt + black, fill: luma(228))
+    // 1. Obloučky úhlů (čistá pérovka bez šedé výplně)
+    angle-arc(V2.at(0), V2.at(1), 0.76cm, 180, 234, stroke: 0.85pt + black, fill: none)
+    angle-arc(V3.at(0), V3.at(1), 1.52cm, -72, -54, stroke: 0.85pt + black, fill: none)
+    angle-arc(S.at(0), S.at(1), 0.68cm, -90, 54, stroke: 0.85pt + black, fill: none)
 
     // 2. Obrys pravidelného pětiúhelníku
     place(top + left, polygon(fill: none, stroke: 1.05pt + black, V0, V1, V2, V3, V4))
@@ -327,7 +327,7 @@
       top + left,
       dx: lx,
       dy: ty,
-      rect(width: rw, height: rh, fill: luma(236), stroke: 1.05pt + black),
+      rect(width: rw, height: rh, fill: white, stroke: 1.05pt + black),
     )
     for i in range(1, 5) {
       let x = lx + rw * (i / 5.0)
@@ -347,7 +347,7 @@
       top + left,
       dx: rx,
       dy: ty,
-      rect(width: rw, height: rh, fill: luma(236), stroke: 1.05pt + black),
+      rect(width: rw, height: rh, fill: white, stroke: 1.05pt + black),
     )
     for i in range(1, 4) {
       let x = rx + rw * (i / 4.0)
@@ -399,11 +399,11 @@
   box(width: W, height: H, {
     // 1. SPODNÍ KRYCHLE
     place(top + left, polygon(fill: white, stroke: 1.0pt + black, p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)))
-    place(top + left, polygon(fill: luma(215), stroke: 1.0pt + black, p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)))
+    place(top + left, polygon(fill: white, stroke: 1.0pt + black, p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)))
 
     // 2. HORNÍ KRYCHLE
     place(top + left, polygon(fill: white, stroke: 1.0pt + black, p(0, 0, 1), p(1, 0, 1), p(1, 0, 2), p(0, 0, 2)))
-    place(top + left, polygon(fill: luma(215), stroke: 1.0pt + black, p(1, 0, 1), p(1, 1, 1), p(1, 1, 2), p(1, 0, 2)))
+    place(top + left, polygon(fill: white, stroke: 1.0pt + black, p(1, 0, 1), p(1, 1, 1), p(1, 1, 2), p(1, 0, 2)))
 
     // 3. TROJBOKÝ HRANOL ("sedlová střecha")
     let apex-f = p-roof(0.5, 0, v-h)
@@ -412,7 +412,7 @@
     let top-fr = p(1, 0, 2)
     let top-br = p(1, 1, 2)
 
-    place(top + left, polygon(fill: luma(232), stroke: 1.0pt + black, top-fr, top-br, apex-b, apex-f))
+    place(top + left, polygon(fill: white, stroke: 1.0pt + black, top-fr, top-br, apex-b, apex-f))
     place(top + left, polygon(fill: white, stroke: 1.0pt + black, top-fl, top-fr, apex-f))
 
     // 4. VÝŠKA v NA PŘEDNÍ TROJÚHELNÍKOVÉ PODSTAVĚ (čárkovaně + pravý úhel)
@@ -635,7 +635,7 @@
       align: (left + horizon, center + horizon, center + horizon),
       stroke: 0.75pt + black,
       inset: (x: 8pt, y: 5.5pt),
-      fill: (_, row) => if row == 0 { luma(236) } else { white },
+      fill: white,
       table.header([*Typ zboží*], [*Cena za kus*], [*Počet kusů nakoupeného zboží*]),
       [Tužka], [12 korun], [],
       [Sešit], [20 korun], [],
@@ -745,8 +745,8 @@
 
 #rect(
   width: 100%,
-  stroke: 0.7pt + luma(140),
-  fill: luma(250),
+  stroke: 0.75pt + black,
+  fill: white,
   inset: (x: 10pt, y: 6pt),
   choices(
     (
