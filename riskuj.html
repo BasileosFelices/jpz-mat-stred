@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matematické Riskuj!</title>
+
+  <!-- KaTeX (volitelné CDN — pokud není internet, aplikace automaticky použije vestavěný offline vykreslovač vzorců) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    crossorigin="anonymous"
+    onload="window.__onKatexReady && window.__onKatexReady()"
+  ></script>
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — TMAVÝ (PROJEKTOR V ZATEMNĚNÉ TŘÍDĚ) A SVĚTLÝ REŽIM
+       ===================================================================== */
+    :root {
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+
+      /* Tmavy rezim (vychozi) */
+      --bg-page: #090e1a;
+      --bg-gradient-1: rgba(37, 99, 235, 0.16);
+      --bg-gradient-2: rgba(245, 158, 11, 0.09);
+      --surface-header: rgba(15, 23, 42, 0.88);
+      --surface-category: #131f38;
+      --surface-tile: #14223d;
+      --surface-tile-hover: #1b2e52;
+      --surface-tile-played: #0d1424;
+      --surface-modal: #0f172a;
+      --surface-elevated: #17233b;
+      --surface-btn: #1e293b;
+      --surface-btn-hover: #2a3954;
+
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --border-tile: rgba(96, 165, 250, 0.24);
+      --border-tile-hover: rgba(251, 191, 36, 0.72);
+      --border-played: rgba(148, 163, 184, 0.11);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --text-points: #fbbf24;
+      --text-points-played: #475569;
+
+      --accent-blue: #3b82f6;
+      --accent-blue-soft: rgba(59, 130, 246, 0.18);
+      --accent-gold: #f59e0b;
+      --accent-gold-soft: rgba(245, 158, 11, 0.16);
+      --accent-green: #10b981;
+      --accent-green-soft: rgba(16, 185, 129, 0.14);
+      --accent-green-border: rgba(16, 185, 129, 0.42);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-red: #ef4444;
+      --accent-red-soft: rgba(239, 68, 68, 0.18);
+
+      --shadow-tile: 0 8px 24px rgba(2, 6, 23, 0.45);
+      --shadow-tile-hover: 0 14px 32px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(251, 191, 36, 0.35);
+      --shadow-modal: 0 30px 70px rgba(0, 0, 0, 0.72);
+      --backdrop: rgba(3, 7, 18, 0.8);
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-gradient-1: rgba(37, 99, 235, 0.08);
+      --bg-gradient-2: rgba(217, 119, 6, 0.06);
+      --surface-header: rgba(255, 255, 255, 0.92);
+      --surface-category: #1e293b;
+      --surface-tile: #ffffff;
+      --surface-tile-hover: #fffbeb;
+      --surface-tile-played: #e2e8f0;
+      --surface-modal: #ffffff;
+      --surface-elevated: #f8fafc;
+      --surface-btn: #e2e8f0;
+      --surface-btn-hover: #cbd5e1;
+
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.24);
+      --border-tile: rgba(15, 23, 42, 0.14);
+      --border-tile-hover: #d97706;
+      --border-played: rgba(15, 23, 42, 0.08);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-points: #b45309;
+      --text-points-played: #94a3b8;
+
+      --accent-blue: #2563eb;
+      --accent-blue-soft: rgba(37, 99, 235, 0.12);
+      --accent-gold: #d97706;
+      --accent-gold-soft: rgba(217, 119, 6, 0.14);
+      --accent-green: #059669;
+      --accent-green-soft: rgba(5, 150, 105, 0.1);
+      --accent-green-border: rgba(5, 150, 105, 0.36);
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.14);
+      --accent-red: #dc2626;
+      --accent-red-soft: rgba(220, 38, 38, 0.12);
+
+      --shadow-tile: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-tile-hover: 0 10px 26px rgba(180, 83, 9, 0.18), 0 0 0 1px rgba(217, 119, 6, 0.45);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.28);
+      --backdrop: rgba(15, 23, 42, 0.58);
+    }
+
+    /* =====================================================================
+       ZÁKLADNÍ ROZVRŽENÍ (CELÁ OBRAZOVKA BEZ SCROLLOVÁNÍ TABULKY)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 15% 10%, var(--bg-gradient-1), transparent 45%),
+        radial-gradient(circle at 85% 90%, var(--bg-gradient-2), transparent 45%);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* =====================================================================
+       HORNÍ LIŠTA
+       ===================================================================== */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(14px, 2.2vw, 32px);
+      background: var(--surface-header);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-text strong {
+      color: var(--text-primary);
+    }
+
+    .progress-track {
+      width: 96px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+      transition: width 0.35s ease;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .storage-warning {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-red-soft);
+      color: var(--accent-red);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .storage-warning.visible {
+      display: inline-flex;
+    }
+
+    /* Tlačítka */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: var(--surface-btn);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+      min-width: 38px;
+      min-height: 38px;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .icon-svg-sm {
+      width: 15px;
+      height: 15px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: transparent;
+    }
+
+    .btn-success {
+      background: var(--accent-green);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #059669;
+      border-color: transparent;
+    }
+
+    .btn-danger-ghost {
+      color: var(--accent-red);
+      background: var(--accent-red-soft);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.26);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-warning-ghost {
+      color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-warning-ghost:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.26);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    /* =====================================================================
+       HERNÍ TABULKA 4×4
+       ===================================================================== */
+    .board-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: clamp(12px, 2vh, 26px) clamp(14px, 2.2vw, 32px) clamp(14px, 2.2vh, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .complete-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--text-primary);
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+
+    .complete-banner.visible {
+      display: flex;
+    }
+
+    .board-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: minmax(62px, auto) repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.4vw, 18px);
+    }
+
+    .category-header {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(10px, 1.2vh, 16px) 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-category);
+      color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      font-size: clamp(1rem, 1.7vw, 1.5rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25);
+    }
+
+    .category-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--accent-blue);
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-tile);
+      border: 2px solid var(--border-tile);
+      box-shadow: var(--shadow-tile);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .tile:hover {
+      transform: translateY(-3px);
+      background: var(--surface-tile-hover);
+      border-color: var(--border-tile-hover);
+      box-shadow: var(--shadow-tile-hover);
+    }
+
+    .tile:active {
+      transform: translateY(0);
+    }
+
+    .tile-points {
+      font-size: clamp(2.1rem, 4.8vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-points);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 12px rgba(245, 158, 11, 0.18);
+    }
+
+    .tile-meta {
+      position: absolute;
+      bottom: clamp(8px, 1.1vh, 14px);
+      right: clamp(10px, 1.2vw, 16px);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 0.95vw, 0.88rem);
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tile-played-badge {
+      display: none;
+      position: absolute;
+      top: clamp(8px, 1.1vh, 14px);
+      left: clamp(10px, 1.2vw, 16px);
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: clamp(0.7rem, 0.9vw, 0.84rem);
+      font-weight: 700;
+      color: var(--accent-green);
+      background: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+    }
+
+    /* Odehrané políčko */
+    .tile.played {
+      background: var(--surface-tile-played);
+      border-color: var(--border-played);
+      box-shadow: none;
+      opacity: 0.62;
+    }
+
+    .tile.played:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 16px rgba(2, 6, 23, 0.25);
+    }
+
+    .tile.played .tile-points {
+      color: var(--text-points-played);
+      text-shadow: none;
+      text-decoration: line-through;
+      text-decoration-thickness: 3px;
+    }
+
+    .tile.played .tile-meta {
+      opacity: 0.6;
+    }
+
+    .tile.played .tile-played-badge {
+      display: inline-flex;
+    }
+
+    /* =====================================================================
+       MODÁLNÍ OKNO PŘÍKLADU
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2.5vw, 32px);
+      background: var(--backdrop);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-card {
+      width: min(1120px, 96vw);
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-modal);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      animation: modalPop 0.18s ease-out;
+    }
+
+    /* Hlavička modalu s časovačem */
+    .modal-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 24px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-category {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge-points {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-gold-soft);
+      color: var(--text-points);
+      font-weight: 800;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-status-played {
+      display: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--accent-green);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .badge-status-played.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Časovač */
+    .timer-panel {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .timer-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-modal);
+      border: 2px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: clamp(1.45rem, 2.6vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .timer-display.state-warning {
+      border-color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .timer-display.state-critical {
+      border-color: var(--accent-red);
+      background: var(--accent-red-soft);
+      color: var(--accent-red);
+    }
+
+    .timer-display.state-expired {
+      border-color: var(--accent-red);
+      background: var(--accent-red);
+      color: #ffffff;
+      animation: pulseUrgent 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .timer-expired-label {
+      display: none;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-display.state-expired .timer-expired-label {
+      display: inline;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Průběhová lišta časovače */
+    .timer-bar-track {
+      flex: 0 0 auto;
+      width: 100%;
+      height: 7px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-blue);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .timer-bar-fill.state-warning {
+      background: var(--accent-amber);
+    }
+
+    .timer-bar-fill.state-critical,
+    .timer-bar-fill.state-expired {
+      background: var(--accent-red);
+    }
+
+    /* Obsah příkladu */
+    .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: clamp(22px, 3.2vh, 38px) clamp(22px, 3vw, 42px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .question-text {
+      font-size: clamp(1.3rem, 2.35vw, 2.15rem);
+      line-height: 1.55;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .question-text p,
+    .solution-body p,
+    .hint-body p {
+      margin: 0 0 0.75em 0;
+    }
+
+    .question-text p:last-child,
+    .solution-body p:last-child,
+    .hint-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .media-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .media-wrap.visible {
+      display: flex;
+    }
+
+    .media-img {
+      max-width: 100%;
+      max-height: 30vh;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 8px;
+      cursor: zoom-in;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .media-img:hover {
+      transform: scale(1.015);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+    }
+
+    .media-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Nápověda */
+    .hint-box {
+      display: none;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .hint-box.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .box-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .hint-box .box-label {
+      color: var(--accent-amber);
+    }
+
+    .hint-body {
+      font-size: clamp(1.05rem, 1.55vw, 1.38rem);
+      line-height: 1.5;
+    }
+
+    /* Řešení */
+    .solution-box {
+      display: none;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--accent-green-soft);
+      border: 2px solid var(--accent-green-border);
+    }
+
+    .solution-box.visible {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .solution-box .box-label {
+      color: var(--accent-green);
+      margin-bottom: 2px;
+    }
+
+    .answer-highlight {
+      font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .solution-body {
+      font-size: clamp(1.05rem, 1.55vw, 1.38rem);
+      line-height: 1.55;
+      color: var(--text-primary);
+      padding-top: 12px;
+      border-top: 1px solid var(--accent-green-border);
+    }
+
+    /* Patička modalu */
+    .modal-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-footer .btn {
+      padding: 10px 18px;
+      font-size: 0.98rem;
+    }
+
+    /* =====================================================================
+       DIALOGY (RESET / NÁPOVĚDA ZKRATEK / LIGHTBOX OBRÁZKU)
+       ===================================================================== */
+    .dialog-card {
+      width: min(480px, 92vw);
+      padding: 24px;
+      background: var(--surface-modal);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      animation: modalPop 0.16s ease-out;
+    }
+
+    .dialog-title {
+      margin: 0 0 10px 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .dialog-text {
+      margin: 0 0 20px 0;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .shortcuts-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 16px;
+      margin: 14px 0 22px 0;
+      align-items: center;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      text-align: center;
+      min-width: 34px;
+    }
+
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(2, 6, 23, 0.92);
+      cursor: zoom-out;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 92vh;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 12px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+    }
+
+    /* =====================================================================
+       OFFLINE FALLBACK VYKRESLOVÁNÍ MATEMATIKY (POKUD NENÍ INTERNET PRO KATEX)
+       ===================================================================== */
+    .math-display {
+      display: block;
+      text-align: center;
+      margin: 0.65em 0;
+      font-size: 1.12em;
+    }
+
+    .math-inline {
+      font-family: "Times New Roman", "STIX Two Math", Georgia, serif;
+      font-size: 1.06em;
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      font-size: 0.88em;
+      line-height: 1.1;
+    }
+
+    .math-frac-num {
+      padding: 0 0.25em 0.12em;
+      border-bottom: 1.5px solid currentColor;
+    }
+
+    .math-frac-den {
+      padding: 0.12em 0.25em 0;
+    }
+
+    .math-sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .math-sqrt-body {
+      border-top: 1.5px solid currentColor;
+      padding: 0 0.18em;
+    }
+
+    /* Jemná korekce KaTeX velikosti pro projektor */
+    .katex {
+      font-size: 1.06em;
+    }
+
+    .katex-display {
+      margin: 0.55em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* =====================================================================
+       RESPONZIVITA PRO MENŠÍ OBRAZOVKY / TABLETY
+       ===================================================================== */
+    @media (max-width: 1120px) {
+      .brand-subtitle {
+        display: none;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .progress-track {
+        display: none;
+      }
+      .topbar {
+        padding: 10px 12px;
+      }
+      .btn-label-hide-sm {
+        display: none;
+      }
+      .modal-header,
+      .modal-footer {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Horní lišta -->
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title" id="app-title">Matematické Riskuj!</h1>
+        <span class="brand-subtitle" id="app-subtitle"></span>
+      </div>
+
+      <div class="progress-wrap" aria-live="polite">
+        <span class="progress-text">Odehráno: <strong id="progress-count">0 / 16</strong></span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="storage-warning" id="storage-warning" title="Prohlížeč blokuje localStorage — stav se po zavření neuloží.">
+          ⚠ Bez ukládání
+        </span>
+
+        <button class="btn btn-icon" id="btn-sound" type="button" title="Zapnout / ztlumit zvuky časovače (M)" aria-label="Zvuky časovače">
+          <span id="icon-sound" aria-hidden="true"></span>
+        </button>
+
+        <button class="btn btn-icon" id="btn-theme" type="button" title="Přepnout tmavý / světlý režim" aria-label="Přepnout motiv">
+          <span id="icon-theme" aria-hidden="true"></span>
+        </button>
+
+        <button class="btn btn-icon" id="btn-fullscreen" type="button" title="Celá obrazovka (F)" aria-label="Celá obrazovka">
+          <span id="icon-fullscreen" aria-hidden="true">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+            </svg>
+          </span>
+        </button>
+
+        <button class="btn btn-icon" id="btn-help" type="button" title="Klávesové zkratky (?)" aria-label="Klávesové zkratky">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+
+        <button class="btn btn-danger-ghost" id="btn-reset" type="button" title="Vynulovat odehraná políčka a začít novou hru">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span class="btn-label-hide-sm">Nová hra</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hlavní 4×4 tabulka -->
+    <main class="board-container">
+      <div class="complete-banner" id="complete-banner" role="status">
+        <span>🎉 Všech 16 příkladů bylo odehráno!</span>
+        <button class="btn btn-success" id="btn-reset-banner" type="button">Spustit novou hru</button>
+      </div>
+
+      <section class="board-grid" id="board-grid" aria-label="Herní tabulka Riskuj">
+        <!-- Generuje se z GAME_CONFIG -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Modální okno příkladu -->
+  <div class="modal-overlay" id="question-modal" role="dialog" aria-modal="true" aria-labelledby="modal-category-badge">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-badges">
+          <span class="badge-category" id="modal-category-badge">Kategorie</span>
+          <span class="badge-points" id="modal-points-badge">100 bodů</span>
+          <span class="badge-status-played" id="modal-played-badge">✓ Odehráno</span>
+        </div>
+
+        <div class="timer-panel">
+          <div class="timer-display" id="timer-display" aria-live="off">
+            <span id="timer-value">02:00</span>
+            <span class="timer-expired-label">Čas vypršel!</span>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="btn-timer-toggle" type="button" title="Spustit / pozastavit (Mezerník)">
+              ▶ Spustit
+            </button>
+            <button class="btn" id="btn-timer-minus" type="button" title="Ubrat 30 sekund (-)">−30 s</button>
+            <button class="btn" id="btn-timer-plus" type="button" title="Přidat 30 sekund (+)">+30 s</button>
+            <button class="btn btn-icon" id="btn-timer-reset" type="button" title="Resetovat časovač">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="timer-bar-track" aria-hidden="true">
+        <div class="timer-bar-fill" id="timer-bar-fill"></div>
+      </div>
+
+      <div class="modal-body" id="modal-body">
+        <div class="question-text" id="modal-question"></div>
+
+        <div class="media-wrap" id="modal-question-media">
+          <img class="media-img" id="modal-question-img" src="" alt="Obrázek k zadání" />
+          <span class="media-caption">Kliknutím na obrázek jej zvětšíte</span>
+        </div>
+
+        <div class="hint-box" id="modal-hint-box">
+          <div class="box-label">Nápověda</div>
+          <div class="hint-body" id="modal-hint-body"></div>
+        </div>
+
+        <div class="solution-box" id="modal-solution-box">
+          <div>
+            <div class="box-label">Správný výsledek</div>
+            <div class="answer-highlight" id="modal-answer"></div>
+          </div>
+          <div class="solution-body" id="modal-solution"></div>
+          <div class="media-wrap" id="modal-solution-media">
+            <img class="media-img" id="modal-solution-img" src="" alt="Obrázek k řešení" />
+            <span class="media-caption">Kliknutím na obrázek jej zvětšíte</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-group">
+          <button class="btn btn-warning-ghost" id="btn-toggle-hint" type="button" title="Zobrazit / skrýt nápovědu (N)">
+            💡 Nápověda
+          </button>
+          <button class="btn" id="btn-toggle-solution" type="button" title="Zobrazit / skrýt řešení (O)">
+            👁 Zobrazit řešení
+          </button>
+        </div>
+
+        <div class="footer-group">
+          <button class="btn" id="btn-close-unplayed" type="button" title="Zavřít bez označení jako odehrané (Esc)">
+            Zpět (nechat ve hře)
+          </button>
+          <button class="btn btn-warning-ghost" id="btn-mark-unplayed" type="button" style="display: none;">
+            ↺ Vrátit do hry
+          </button>
+          <button class="btn btn-success" id="btn-mark-played" type="button">
+            ✓ Označit jako odehrané
+          </button>
+          <button class="btn btn-primary" id="btn-close-played" type="button" style="display: none;">
+            Zavřít
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Potvrzení resetu hry -->
+  <div class="modal-overlay" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title">
+    <div class="dialog-card">
+      <h2 class="dialog-title" id="reset-dialog-title">Spustit novou hru?</h2>
+      <p class="dialog-text">
+        Všechna odehraná políčka se vrátí zpět do hry a uložený postup v tomto prohlížeči se vymaže.
+      </p>
+      <div class="dialog-actions">
+        <button class="btn" id="btn-reset-cancel" type="button">Zrušit</button>
+        <button class="btn btn-danger-ghost" id="btn-reset-confirm" type="button">Ano, vynulovat hru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nápověda klávesových zkratek -->
+  <div class="modal-overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title">
+    <div class="dialog-card">
+      <h2 class="dialog-title" id="help-dialog-title">Klávesové zkratky</h2>
+      <div class="shortcuts-list">
+        <kbd>Mezerník</kbd><span>Spustit / pozastavit odpočet času</span>
+        <kbd>O</kbd><span>Zobrazit / skrýt správné řešení</span>
+        <kbd>N</kbd><span>Zobrazit / skrýt nápovědu (pokud existuje)</span>
+        <kbd>+</kbd><span>Přidat 30 sekund k odpočtu</span>
+        <kbd>−</kbd><span>Ubrat 30 sekund z odpočtu</span>
+        <kbd>Esc</kbd><span>Zavřít otevřené okno (neoznačí jako odehrané)</span>
+        <kbd>F</kbd><span>Přepnout režim celé obrazovky</span>
+        <kbd>M</kbd><span>Ztlumit / zapnout zvuky časovače</span>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" id="btn-help-close" type="button">Rozumím</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zvětšení obrázku (Lightbox) -->
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Zvětšený obrázek">
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    /* =====================================================================
+       =====================================================================
+       KONFIGURACE HRY — TADY DOPLŇTE VLASTNÍ KATEGORIE A PŘÍKLADY
+       =====================================================================
+       NÁVOD K ÚPRAVĚ:
+       1. Každý text pište pomocí tex`...` — díky tomu můžete psát LaTeX
+          vzorce přímo s jedním zpětným lomítkem, např.:
+            - řádkový vzorec:   $\frac{x+1}{2} = 5$
+            - samostatný vzorec: $$\sqrt{x^2 + 9} = 5$$
+          Nový řádek v zadání nebo postupu uděláte jednoduše klávesou Enter.
+       2. Výchozí čas je 2 min (120 s) pro 100/200 bodů a 3 min (180 s) pro
+          300/400 bodů. Pokud chce konkrétní příklad jiný čas, přidejte mu
+          vlastnost `time: 150` (v sekundách).
+       3. Obrázek přidáte vlastností `questionImage: "obrazky/uloha1.png"`
+          (nebo `solutionImage: "..."`). Cesta může být relativní k tomuto
+          HTML souboru.
+       4. Pokud si soubor zkopírujete pro jinou sadu příkladů, změňte
+          `gameId`, aby měla každá hra svůj vlastní uložený stav v localStorage.
+       ===================================================================== */
+
+    const tex = String.raw;
+
+    // Ukázkový vložený SVG obrázek pro geometrii (můžete smazat a používat vlastní .png/.svg soubory)
+    const DEMO_TRIANGLE_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 210" width="380" height="210">
+          <rect width="380" height="210" fill="#ffffff"/>
+          <polygon points="55,170 325,170 55,40" fill="#eff6ff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="55" y="150" width="20" height="20" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="65" cy="160" r="2.2" fill="#1e293b"/>
+          <text x="36" y="182" font-family="sans-serif" font-size="18" font-weight="700" fill="#0f172a">C</text>
+          <text x="332" y="182" font-family="sans-serif" font-size="18" font-weight="700" fill="#0f172a">B</text>
+          <text x="36" y="38" font-family="sans-serif" font-size="18" font-weight="700" fill="#0f172a">A</text>
+          <text x="170" y="196" font-family="sans-serif" font-size="17" font-weight="600" fill="#2563eb">a = 12 cm</text>
+          <text x="10" y="112" font-family="sans-serif" font-size="17" font-weight="600" fill="#2563eb" transform="rotate(-90 24 112)">b = 5 cm</text>
+          <text x="195" y="92" font-family="sans-serif" font-size="18" font-weight="700" fill="#d97706">c = ?</text>
+        </svg>`
+      );
+
+    const GAME_CONFIG = {
+      gameId: "jpz-riskuj-sada-1",
+      title: "Matematické Riskuj!",
+      subtitle: "4×4 · Ukázková šablona",
+
+      // Výchozí čas v sekundách podle bodů (100 a 200 -> 2 min, 300 a 400 -> 3 min)
+      defaultTimes: {
+        100: 120,
+        200: 120,
+        300: 180,
+        400: 180,
+      },
+
+      // Spustí odpočet hned po otevření neodehraného příkladu (false = čeká na klik / Mezerník)
+      autoStartTimer: true,
+
+      categories: [
+        {
+          name: "Výrazy a rovnice",
+          questions: [
+            {
+              points: 100,
+              question: tex`Vypočítejte hodnotu výrazu a zapište výsledek jako zlomek v základním tvaru:
+$$\frac{3}{4} + \frac{5}{6} - \frac{1}{3}$$`,
+              answer: tex`$\frac{5}{4}$ (nebo $1\frac{1}{4}$)`,
+              solution: tex`Společný jmenovatel je $12$:
+$$\frac{9 + 10 - 4}{12} = \frac{15}{12} = \frac{5}{4}$$`,
+            },
+            {
+              points: 200,
+              question: tex`Zjednodušte algebraický výraz:
+$$(2x - 3)^2 - 4x(x - 5)$$`,
+              hint: tex`Použijte vzorec $(a - b)^2 = a^2 - 2ab + b^2$ a dejte pozor na znaménko mínus před závorkou.`,
+              answer: tex`$8x + 9$`,
+              solution: tex`Roznásobíme obě části:
+$$(4x^2 - 12x + 9) - (4x^2 - 20x) = 4x^2 - 12x + 9 - 4x^2 + 20x = 8x + 9$$`,
+            },
+            {
+              points: 300,
+              question: tex`Řešte rovnici v oboru reálných čísel:
+$$\frac{2x - 1}{3} - \frac{x + 2}{6} = 1$$`,
+              answer: tex`$x = \frac{10}{3}$`,
+              solution: tex`Vynásobíme celou rovnici číslem $6$:
+$$2(2x - 1) - (x + 2) = 6$$
+$$4x - 2 - x - 2 = 6 \implies 3x = 10 \implies x = \frac{10}{3}$$`,
+            },
+            {
+              points: 400,
+              question: tex`Řešte soustavu rovnic:
+$$2x + 3y = 13$$
+$$5x - y = 7$$`,
+              hint: tex`Z druhé rovnice si snadno vyjádříte $y = 5x - 7$.`,
+              answer: tex`$x = 2,\; y = 3$`,
+              solution: tex`Dosadíme $y = 5x - 7$ do první rovnice:
+$$2x + 3(5x - 7) = 13 \implies 17x = 34 \implies x = 2$$
+Poté $y = 5 \cdot 2 - 7 = 3$.`,
+            },
+          ],
+        },
+        {
+          name: "Procenta a poměry",
+          questions: [
+            {
+              points: 100,
+              question: tex`Batoh stál původně $1\,200\text{ Kč}$ a byl zlevněn o $15\,\%$. Kolik korun stojí po slevě?`,
+              answer: tex`$1\,020\text{ Kč}$`,
+              solution: tex`$15\,\%$ z $1\,200$ je $0{,}15 \cdot 1\,200 = 180\text{ Kč}$.
+Nová cena: $1\,200 - 180 = 1\,020\text{ Kč}$.`,
+            },
+            {
+              points: 200,
+              question: tex`Částku $4\,500\text{ Kč}$ si rozdělili tři sourozenci v poměru $2 : 3 : 4$. Kolik korun dostal ten, který dostal nejvíce?`,
+              answer: tex`$2\,000\text{ Kč}$`,
+              solution: tex`Celkem je $2 + 3 + 4 = 9$ dílů.
+Jeden díl: $4\,500 : 9 = 500\text{ Kč}$.
+Největší podíl: $4 \cdot 500 = 2\,000\text{ Kč}$.`,
+            },
+            {
+              points: 300,
+              question: tex`Po zdražení o $20\,\%$ stojí bunda $1\,800\text{ Kč}$. Jaká byla její původní cena před zdražením?`,
+              hint: tex`Cena $1\,800\text{ Kč}$ odpovídá $120\,\%$ původní ceny.`,
+              answer: tex`$1\,500\text{ Kč}$`,
+              solution: tex`$120\,\% \dots 1\,800\text{ Kč}$
+$1\,\% \dots 15\text{ Kč}$
+$100\,\% \dots 1\,500\text{ Kč}$.`,
+            },
+            {
+              points: 400,
+              question: tex`Zboží bylo nejprve zlevněno o $20\,\%$ a poté bylo z nové ceny opět zdraženo o $25\,\%$. O kolik procent se změnila výsledná cena oproti původní?`,
+              answer: tex`Nezměnila se ($0\,\%$)`,
+              solution: tex`Označme původní cenu $p$.
+Po slevě o $20\,\%$: $0{,}8p$.
+Po zdražení o $25\,\%$: $1{,}25 \cdot 0{,}8p = 1{,}0p = p$.`,
+            },
+          ],
+        },
+        {
+          name: "Geometrie",
+          questions: [
+            {
+              points: 100,
+              question: tex`V pravoúhlém trojúhelníku $ABC$ jsou odvěsny $a = 12\text{ cm}$ a $b = 5\text{ cm}$. Určete délku přepony $c$.`,
+              questionImage: DEMO_TRIANGLE_SVG,
+              answer: tex`$c = 13\text{ cm}$`,
+              solution: tex`Podle Pythagorovy věty:
+$$c = \sqrt{12^2 + 5^2} = \sqrt{144 + 25} = \sqrt{169} = 13\text{ cm}$$`,
+            },
+            {
+              points: 200,
+              question: tex`V rovnoramenném trojúhelníku je vnitřní úhel při hlavním vrcholu roven $48^\circ$. Jak velký je každý z vnitřních úhlů při základně?`,
+              answer: tex`$66^\circ$`,
+              solution: tex`Součet úhlů v trojúhelníku je $180^\circ$.
+Úhly při základně jsou shodné: $\frac{180^\circ - 48^\circ}{2} = \frac{132^\circ}{2} = 66^\circ$.`,
+            },
+            {
+              points: 300,
+              question: tex`Obvod kruhu je $12\pi\text{ cm}$. Vypočítejte obsah tohoto kruhu (výsledek ponechte s $\pi$).`,
+              answer: tex`$S = 36\pi\text{ cm}^2$`,
+              solution: tex`Z obvodu $o = 2\pi r = 12\pi$ určíme poloměr $r = 6\text{ cm}$.
+Obsah kruhu: $S = \pi r^2 = \pi \cdot 6^2 = 36\pi\text{ cm}^2$.`,
+            },
+            {
+              points: 400,
+              question: tex`Akvárium tvaru kvádru má rozměry dna $50\text{ cm} \times 30\text{ cm}$ a je naplněno vodou do výšky $24\text{ cm}$. Kolik litrů vody je v akváriu?`,
+              hint: tex`Převeďte rozměry na decimetry: $1\text{ dm}^3 = 1\text{ litr}$.`,
+              answer: tex`$36\text{ litrů}$`,
+              solution: tex`Rozměry v decimetrech: $5\text{ dm}$, $3\text{ dm}$ a výška vody $2{,}4\text{ dm}$.
+$$V = 5 \cdot 3 \cdot 2{,}4 = 36\text{ dm}^3 = 36\text{ l}$$`,
+            },
+          ],
+        },
+        {
+          name: "Slovní úlohy",
+          questions: [
+            {
+              points: 100,
+              question: tex`Cyklista jel stálou rychlostí $18\text{ km/h}$ po dobu $1\text{ hodiny a } 20\text{ minut}$. Jakou vzdálenost ujel?`,
+              answer: tex`$24\text{ km}$`,
+              solution: tex`Čas $t = 1\frac{20}{60}\text{ h} = \frac{4}{3}\text{ h}$.
+Dráha $s = v \cdot t = 18 \cdot \frac{4}{3} = 24\text{ km}$.`,
+            },
+            {
+              points: 200,
+              question: tex`Otec je dnes čtyřikrát starší než syn. Za $6$ let bude otec jen třikrát starší než syn. Kolik let je dnes synovi?`,
+              answer: tex`$12\text{ let}$`,
+              solution: tex`Nechť synovi je dnes $x$ let, otci $4x$ let.
+Za $6$ let: $4x + 6 = 3(x + 6) \implies 4x + 6 = 3x + 18 \implies x = 12$.`,
+            },
+            {
+              points: 300,
+              question: tex`Tři stejná čerpadla napustí bazén za $8\text{ hodin}$. Za kolik hodin napustí tentýž bazén čtyři stejná čerpadla?`,
+              answer: tex`$6\text{ hodin}$`,
+              solution: tex`Jde o nepřímou úměrnost: více čerpadel znamená kratší čas.
+$$3 \cdot 8 = 4 \cdot t \implies t = \frac{24}{4} = 6\text{ hodin}$$`,
+            },
+            {
+              points: 400,
+              question: tex`V krabici jsou červené a modré kuličky. Červených je o $8$ více než modrých. Kdybychom přidali $4$ modré kuličky, byl by poměr červených ku modrým $5 : 4$. Kolik kuliček bylo v krabici původně celkem?`,
+              hint: tex`Označte původní počet modrých kuliček $m$, pak červených je $m + 8$.`,
+              answer: tex`$32\text{ kuliček}$`,
+              solution: tex`Po přidání $4$ modrých platí:
+$$\frac{m + 8}{m + 4} = \frac{5}{4} \implies 4(m + 8) = 5(m + 4) \implies 4m + 32 = 5m + 20 \implies m = 12$$
+Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
+            },
+          ],
+        },
+      ],
+    };
+
+    /* =====================================================================
+       APLIKAČNÍ LOGIKA — NENÍ NUTNÉ UPRAVOVAT
+       ===================================================================== */
+    (() => {
+      const STORAGE_KEY = `riskuj_state_${GAME_CONFIG.gameId}`;
+
+      // DOM prvky
+      const elTitle = document.getElementById("app-title");
+      const elSubtitle = document.getElementById("app-subtitle");
+      const elBoardGrid = document.getElementById("board-grid");
+      const elProgressCount = document.getElementById("progress-count");
+      const elProgressFill = document.getElementById("progress-fill");
+      const elCompleteBanner = document.getElementById("complete-banner");
+      const elStorageWarning = document.getElementById("storage-warning");
+
+      const btnSound = document.getElementById("btn-sound");
+      const iconSound = document.getElementById("icon-sound");
+      const btnTheme = document.getElementById("btn-theme");
+      const iconTheme = document.getElementById("icon-theme");
+      const btnFullscreen = document.getElementById("btn-fullscreen");
+      const btnHelp = document.getElementById("btn-help");
+      const btnReset = document.getElementById("btn-reset");
+      const btnResetBanner = document.getElementById("btn-reset-banner");
+
+      // Modal příkladu
+      const elQuestionModal = document.getElementById("question-modal");
+      const elModalCategory = document.getElementById("modal-category-badge");
+      const elModalPoints = document.getElementById("modal-points-badge");
+      const elModalPlayedBadge = document.getElementById("modal-played-badge");
+      const elTimerDisplay = document.getElementById("timer-display");
+      const elTimerValue = document.getElementById("timer-value");
+      const elTimerBarFill = document.getElementById("timer-bar-fill");
+      const btnTimerToggle = document.getElementById("btn-timer-toggle");
+      const btnTimerMinus = document.getElementById("btn-timer-minus");
+      const btnTimerPlus = document.getElementById("btn-timer-plus");
+      const btnTimerReset = document.getElementById("btn-timer-reset");
+
+      const elModalBody = document.getElementById("modal-body");
+      const elModalQuestion = document.getElementById("modal-question");
+      const elQuestionMedia = document.getElementById("modal-question-media");
+      const elQuestionImg = document.getElementById("modal-question-img");
+      const elHintBox = document.getElementById("modal-hint-box");
+      const elHintBody = document.getElementById("modal-hint-body");
+      const elSolutionBox = document.getElementById("modal-solution-box");
+      const elModalAnswer = document.getElementById("modal-answer");
+      const elModalSolution = document.getElementById("modal-solution");
+      const elSolutionMedia = document.getElementById("modal-solution-media");
+      const elSolutionImg = document.getElementById("modal-solution-img");
+
+      const btnToggleHint = document.getElementById("btn-toggle-hint");
+      const btnToggleSolution = document.getElementById("btn-toggle-solution");
+      const btnCloseUnplayed = document.getElementById("btn-close-unplayed");
+      const btnMarkUnplayed = document.getElementById("btn-mark-unplayed");
+      const btnMarkPlayed = document.getElementById("btn-mark-played");
+      const btnClosePlayed = document.getElementById("btn-close-played");
+
+      // Další dialogy
+      const elResetModal = document.getElementById("reset-modal");
+      const btnResetCancel = document.getElementById("btn-reset-cancel");
+      const btnResetConfirm = document.getElementById("btn-reset-confirm");
+
+      const elHelpModal = document.getElementById("help-modal");
+      const btnHelpClose = document.getElementById("btn-help-close");
+
+      const elLightbox = document.getElementById("lightbox");
+      const elLightboxImg = document.getElementById("lightbox-img");
+
+      // Mapování ID -> otázka
+      const questionMap = new Map();
+      let totalQuestions = 0;
+
+      GAME_CONFIG.categories.forEach((cat, catIdx) => {
+        cat.questions.forEach((q, qIdx) => {
+          const id = `${catIdx}-${qIdx}`;
+          const defaultTime =
+            typeof q.time === "number" && q.time > 0
+              ? Math.round(q.time)
+              : GAME_CONFIG.defaultTimes[q.points] || 120;
+          questionMap.set(id, {
+            id,
+            catIdx,
+            qIdx,
+            categoryName: cat.name,
+            ...q,
+            resolvedTime: defaultTime,
+          });
+          totalQuestions += 1;
+        });
+      });
+
+      // Stav aplikace
+      let storageAvailable = true;
+      let state = {
+        played: {},
+        activeModal: null, // { id, remainingSeconds, totalSeconds, hintVisible, solutionVisible }
+        muted: false,
+        theme: "dark",
+      };
+
+      // Běhový stav časovače
+      let timerInterval = null;
+      let timerRunning = false;
+      let timerEndTimestamp = null;
+      let audioCtx = null;
+
+      // Vektorové ikony pro konzistentní vzhled napříč systémy
+      const SVG_ICONS = {
+        soundOn: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+        soundOff: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+        sun: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+        moon: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+      };
+
+      /* -------------------------------------------------------------------
+         LOCALSTORAGE PERZISTENCE
+         ------------------------------------------------------------------- */
+      function loadState() {
+        try {
+          const testKey = "__riskuj_test__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+
+          if (parsed.played && typeof parsed.played === "object") {
+            const validPlayed = {};
+            for (const key of Object.keys(parsed.played)) {
+              if (parsed.played[key] && questionMap.has(key)) {
+                validPlayed[key] = true;
+              }
+            }
+            state.played = validPlayed;
+          }
+
+          if (typeof parsed.muted === "boolean") {
+            state.muted = parsed.muted;
+          }
+
+          if (parsed.theme === "light" || parsed.theme === "dark") {
+            state.theme = parsed.theme;
+          }
+
+          if (
+            parsed.activeModal &&
+            typeof parsed.activeModal.id === "string" &&
+            questionMap.has(parsed.activeModal.id)
+          ) {
+            const q = questionMap.get(parsed.activeModal.id);
+            const total =
+              typeof parsed.activeModal.totalSeconds === "number" &&
+              parsed.activeModal.totalSeconds > 0
+                ? parsed.activeModal.totalSeconds
+                : q.resolvedTime;
+            const remaining =
+              typeof parsed.activeModal.remainingSeconds === "number" &&
+              parsed.activeModal.remainingSeconds >= 0
+                ? parsed.activeModal.remainingSeconds
+                : total;
+
+            state.activeModal = {
+              id: parsed.activeModal.id,
+              remainingSeconds: Math.round(remaining),
+              totalSeconds: Math.round(total),
+              hintVisible: Boolean(parsed.activeModal.hintVisible),
+              solutionVisible: Boolean(parsed.activeModal.solutionVisible),
+            };
+          }
+        } catch (err) {
+          storageAvailable = false;
+          elStorageWarning.classList.add("visible");
+          console.warn("localStorage není dostupný:", err);
+        }
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          const payload = {
+            version: 1,
+            played: state.played,
+            activeModal: state.activeModal,
+            muted: state.muted,
+            theme: state.theme,
+            updatedAt: Date.now(),
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          storageAvailable = false;
+          elStorageWarning.classList.add("visible");
+          console.warn("Nepodařilo se uložit do localStorage:", err);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         WEB AUDIO API — ZVUKY ČASOVAČE (100 % OFFLINE)
+         ------------------------------------------------------------------- */
+      function ensureAudioContext() {
+        if (state.muted) return null;
+        if (!audioCtx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          audioCtx = new AudioCtor();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTickSound(isFinalSeconds) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isFinalSeconds ? 880 : 660, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      function playTimeUpSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 — zřetelný, příjemný gong
+        notes.forEach((freq, idx) => {
+          const start = now + idx * 0.14;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.58);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         VYKRESLOVÁNÍ MATEMATIKY (KATEX ONLINE + VESTAVĚNÝ FALLBACK OFFLINE)
+         ------------------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderOfflineMathExpression(expr) {
+        let out = escapeHtml(expr.trim());
+
+        // Časté symboly a operátory
+        const replacements = [
+          [/\\text\{([^}]*)\}/g, "$1"],
+          [/\\mathbb\{R\}/g, "ℝ"],
+          [/\\mathbb\{N\}/g, "ℕ"],
+          [/\\mathbb\{Z\}/g, "ℤ"],
+          [/\\mathbb\{Q\}/g, "ℚ"],
+          [/\\implies/g, " ⇒ "],
+          [/\\iff/g, " ⇔ "],
+          [/\\cdot/g, " · "],
+          [/\\times/g, " × "],
+          [/\\div/g, " ÷ "],
+          [/\\pm/g, " ± "],
+          [/\\le(?!q)/g, " ≤ "],
+          [/\\leq/g, " ≤ "],
+          [/\\ge(?!q)/g, " ≥ "],
+          [/\\geq/g, " ≥ "],
+          [/\\neq/g, " ≠ "],
+          [/\\approx/g, " ≈ "],
+          [/\\dots/g, " … "],
+          [/\\pi/g, "π"],
+          [/\\alpha/g, "α"],
+          [/\\beta/g, "β"],
+          [/\\gamma/g, "γ"],
+          [/\\delta/g, "δ"],
+          [/\\Delta/g, "Δ"],
+          [/\^\s*\\circ/g, "°"],
+          [/\\circ/g, "°"],
+          [/\\%/g, "%"],
+          [/\\,/g, "\u202F"],
+          [/\\;/g, " "],
+          [/\\ /g, " "],
+          [/\{,\}/g, ","],
+        ];
+
+        for (const [pattern, replacement] of replacements) {
+          out = out.replace(pattern, replacement);
+        }
+
+        // Zlomky \frac{a}{b} (včetně vnořených bez složitých závorek)
+        let prev;
+        let guard = 0;
+        do {
+          prev = out;
+          out = out.replace(
+            /\\frac\{([^{}]+)\}\{([^{}]+)\}/g,
+            '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>'
+          );
+          out = out.replace(
+            /\\sqrt\{([^{}]+)\}/g,
+            '<span class="math-sqrt">√<span class="math-sqrt-body">$1</span></span>'
+          );
+          guard++;
+        } while (out !== prev && guard < 6);
+
+        // Horní a dolní indexy
+        out = out.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+        out = out.replace(/\^([0-9a-zA-Z°])/g, "<sup>$1</sup>");
+        out = out.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+        out = out.replace(/_([0-9a-zA-Z])/g, "<sub>$1</sub>");
+
+        return out;
+      }
+
+      function renderRichText(container, rawText) {
+        if (!rawText) {
+          container.innerHTML = "";
+          return;
+        }
+
+        const katexAvailable = typeof window.renderMathInElement === "function";
+        const paragraphs = String(rawText).trim().split(/\n+/);
+
+        if (katexAvailable) {
+          container.innerHTML = paragraphs
+            .map((line) => `<p>${escapeHtml(line)}</p>`)
+            .join("");
+
+          try {
+            window.renderMathInElement(container, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\(", right: "\\)", display: false },
+                { left: "\\[", right: "\\]", display: true },
+              ],
+              throwOnError: false,
+            });
+            return;
+          } catch (err) {
+            console.warn("KaTeX fallback:", err);
+          }
+        }
+
+        // Offline fallback vykreslení
+        container.innerHTML = paragraphs
+          .map((line) => {
+            const parts = [];
+            const regex = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+            let lastIdx = 0;
+            let match;
+            while ((match = regex.exec(line)) !== null) {
+              if (match.index > lastIdx) {
+                parts.push(escapeHtml(line.slice(lastIdx, match.index)));
+              }
+              if (match[1] !== undefined) {
+                parts.push(
+                  `<span class="math-display math-inline">${renderOfflineMathExpression(match[1])}</span>`
+                );
+              } else if (match[2] !== undefined) {
+                parts.push(
+                  `<span class="math-inline">${renderOfflineMathExpression(match[2])}</span>`
+                );
+              }
+              lastIdx = regex.lastIndex;
+            }
+            if (lastIdx < line.length) {
+              parts.push(escapeHtml(line.slice(lastIdx)));
+            }
+            return `<p>${parts.join("")}</p>`;
+          })
+          .join("");
+      }
+
+      // Pokud KaTeX dorazí až po prvním vykreslení, přerenderuj otevřený příklad
+      window.__onKatexReady = () => {
+        if (state.activeModal) {
+          const q = questionMap.get(state.activeModal.id);
+          if (q) {
+            renderQuestionContent(q);
+          }
+        }
+      };
+
+      /* -------------------------------------------------------------------
+         VYKRESLENÍ HERNÍ TABULKY A HLAVIČKY
+         ------------------------------------------------------------------- */
+      function formatMinutesLabel(seconds) {
+        if (seconds % 60 === 0) {
+          return `${seconds / 60} min`;
+        }
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m}:${String(s).padStart(2, "0")}`;
+      }
+
+      function formatClock(seconds) {
+        const clamped = Math.max(0, Math.floor(seconds));
+        const mins = Math.floor(clamped / 60);
+        const secs = clamped % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function applyThemeUI() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        iconTheme.innerHTML = state.theme === "dark" ? SVG_ICONS.sun : SVG_ICONS.moon;
+        btnTheme.title =
+          state.theme === "dark"
+            ? "Přepnout na světlý režim"
+            : "Přepnout na tmavý režim";
+      }
+
+      function applySoundUI() {
+        iconSound.innerHTML = state.muted ? SVG_ICONS.soundOff : SVG_ICONS.soundOn;
+        btnSound.title = state.muted
+          ? "Zapnout zvuky časovače (M)"
+          : "Ztlumit zvuky časovače (M)";
+      }
+
+      function updateProgressUI() {
+        const playedCount = Object.keys(state.played).length;
+        elProgressCount.textContent = `${playedCount} / ${totalQuestions}`;
+        const pct = totalQuestions > 0 ? (playedCount / totalQuestions) * 100 : 0;
+        elProgressFill.style.width = `${pct}%`;
+
+        btnReset.disabled = playedCount === 0 && !state.activeModal;
+        elCompleteBanner.classList.toggle(
+          "visible",
+          totalQuestions > 0 && playedCount === totalQuestions
+        );
+      }
+
+      function renderBoard() {
+        elBoardGrid.innerHTML = "";
+        const numCols = GAME_CONFIG.categories.length;
+        const numRows = Math.max(
+          ...GAME_CONFIG.categories.map((c) => c.questions.length)
+        );
+        elBoardGrid.style.gridTemplateColumns = `repeat(${numCols}, minmax(0, 1fr))`;
+        elBoardGrid.style.gridTemplateRows = `minmax(62px, auto) repeat(${numRows}, minmax(0, 1fr))`;
+
+        // Hlavičky kategorií
+        GAME_CONFIG.categories.forEach((cat) => {
+          const header = document.createElement("div");
+          header.className = "category-header";
+          header.textContent = cat.name;
+          elBoardGrid.appendChild(header);
+        });
+
+        // Řádky podle obtížnosti (100, 200, 300, 400)
+        for (let qIdx = 0; qIdx < numRows; qIdx++) {
+          for (let catIdx = 0; catIdx < numCols; catIdx++) {
+            const id = `${catIdx}-${qIdx}`;
+            const q = questionMap.get(id);
+            if (!q) {
+              const empty = document.createElement("div");
+              elBoardGrid.appendChild(empty);
+              continue;
+            }
+
+            const isPlayed = Boolean(state.played[id]);
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = `tile${isPlayed ? " played" : ""}`;
+            tile.dataset.id = id;
+            tile.setAttribute(
+              "aria-label",
+              `${q.categoryName}, ${q.points} bodů, čas ${formatMinutesLabel(q.resolvedTime)}${isPlayed ? ", odehráno" : ""}`
+            );
+            tile.title = isPlayed
+              ? "Odehráno — kliknutím znovu otevřete (lze vrátit do hry)"
+              : `${q.categoryName} · ${q.points} bodů (${formatMinutesLabel(q.resolvedTime)})`;
+
+            tile.innerHTML = `
+              <span class="tile-played-badge">✓ Odehráno</span>
+              <span class="tile-points">${q.points}</span>
+              <span class="tile-meta">⏱ ${formatMinutesLabel(q.resolvedTime)}</span>
+            `;
+
+            tile.addEventListener("click", () => openQuestion(id));
+            elBoardGrid.appendChild(tile);
+          }
+        }
+
+        updateProgressUI();
+      }
+
+      /* -------------------------------------------------------------------
+         ČASOVAČ (PŘESNÝ PODLE REÁLNÉHO ČASU — BEZ POSUNU PŘI PŘEPNUTÍ KARTY)
+         ------------------------------------------------------------------- */
+      function stopTimer() {
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        timerRunning = false;
+        timerEndTimestamp = null;
+        updateTimerUI();
+      }
+
+      function startTimer() {
+        if (!state.activeModal) return;
+        if (state.activeModal.remainingSeconds <= 0) return;
+        if (timerRunning) return;
+
+        ensureAudioContext();
+        timerRunning = true;
+        timerEndTimestamp = Date.now() + state.activeModal.remainingSeconds * 1000;
+        updateTimerUI();
+
+        timerInterval = setInterval(() => {
+          if (!state.activeModal || timerEndTimestamp === null) {
+            stopTimer();
+            return;
+          }
+
+          const nextRem = Math.max(0, Math.ceil((timerEndTimestamp - Date.now()) / 1000));
+          if (nextRem !== state.activeModal.remainingSeconds) {
+            state.activeModal.remainingSeconds = nextRem;
+            saveState();
+            updateTimerUI();
+
+            if (nextRem > 0 && nextRem <= 10) {
+              playTickSound(nextRem <= 3);
+            } else if (nextRem === 0) {
+              playTimeUpSound();
+              stopTimer();
+            }
+          }
+        }, 250);
+      }
+
+      function toggleTimer() {
+        if (!state.activeModal) return;
+        if (timerRunning) {
+          stopTimer();
+        } else {
+          if (state.activeModal.remainingSeconds <= 0) {
+            // Pokud už čas doběhl, kliknutím na Spustit jej resetujeme a spustíme
+            const q = questionMap.get(state.activeModal.id);
+            state.activeModal.remainingSeconds = q.resolvedTime;
+            state.activeModal.totalSeconds = q.resolvedTime;
+            saveState();
+          }
+          startTimer();
+        }
+      }
+
+      function adjustTimer(deltaSeconds) {
+        if (!state.activeModal) return;
+        const next = Math.max(0, state.activeModal.remainingSeconds + deltaSeconds);
+        state.activeModal.remainingSeconds = next;
+        if (next > state.activeModal.totalSeconds) {
+          state.activeModal.totalSeconds = next;
+        }
+        if (timerRunning) {
+          if (next === 0) {
+            stopTimer();
+          } else {
+            timerEndTimestamp = Date.now() + next * 1000;
+          }
+        }
+        saveState();
+        updateTimerUI();
+      }
+
+      function resetTimer() {
+        if (!state.activeModal) return;
+        const q = questionMap.get(state.activeModal.id);
+        stopTimer();
+        state.activeModal.remainingSeconds = q.resolvedTime;
+        state.activeModal.totalSeconds = q.resolvedTime;
+        saveState();
+        updateTimerUI();
+      }
+
+      function updateTimerUI() {
+        if (!state.activeModal) return;
+        const rem = state.activeModal.remainingSeconds;
+        const total = Math.max(1, state.activeModal.totalSeconds);
+        const ratio = Math.min(100, Math.max(0, (rem / total) * 100));
+
+        elTimerValue.textContent = formatClock(rem);
+        elTimerBarFill.style.width = `${ratio}%`;
+
+        elTimerDisplay.classList.remove("state-warning", "state-critical", "state-expired");
+        elTimerBarFill.classList.remove("state-warning", "state-critical", "state-expired");
+
+        if (rem === 0) {
+          elTimerDisplay.classList.add("state-expired");
+          elTimerBarFill.classList.add("state-expired");
+        } else if (rem <= 10) {
+          elTimerDisplay.classList.add("state-critical");
+          elTimerBarFill.classList.add("state-critical");
+        } else if (rem <= 30) {
+          elTimerDisplay.classList.add("state-warning");
+          elTimerBarFill.classList.add("state-warning");
+        }
+
+        if (timerRunning) {
+          btnTimerToggle.textContent = "⏸ Pozastavit";
+          btnTimerToggle.classList.remove("btn-primary");
+        } else {
+          btnTimerToggle.textContent = rem === 0 ? "↺ Znovu spustit" : "▶ Spustit";
+          btnTimerToggle.classList.add("btn-primary");
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         MODÁLNÍ OKNO PŘÍKLADU
+         ------------------------------------------------------------------- */
+      function renderQuestionContent(q) {
+        renderRichText(elModalQuestion, q.question);
+
+        if (q.questionImage) {
+          elQuestionImg.src = q.questionImage;
+          elQuestionImg.alt = q.questionImageAlt || `Obrázek k příkladu (${q.categoryName} ${q.points})`;
+          elQuestionMedia.classList.add("visible");
+        } else {
+          elQuestionImg.src = "";
+          elQuestionMedia.classList.remove("visible");
+        }
+
+        if (q.hint) {
+          renderRichText(elHintBody, q.hint);
+          btnToggleHint.style.display = "";
+        } else {
+          elHintBody.innerHTML = "";
+          btnToggleHint.style.display = "none";
+        }
+
+        renderRichText(elModalAnswer, q.answer || "—");
+
+        if (q.solution) {
+          renderRichText(elModalSolution, q.solution);
+          elModalSolution.style.display = "";
+        } else {
+          elModalSolution.innerHTML = "";
+          elModalSolution.style.display = "none";
+        }
+
+        if (q.solutionImage) {
+          elSolutionImg.src = q.solutionImage;
+          elSolutionImg.alt = q.solutionImageAlt || "Obrázek k řešení";
+          elSolutionMedia.classList.add("visible");
+        } else {
+          elSolutionImg.src = "";
+          elSolutionMedia.classList.remove("visible");
+        }
+      }
+
+      function syncModalVisibilityFlags() {
+        if (!state.activeModal) return;
+        const q = questionMap.get(state.activeModal.id);
+        const isPlayed = Boolean(state.played[q.id]);
+
+        // Nápověda
+        const showHint = Boolean(q.hint) && state.activeModal.hintVisible;
+        elHintBox.classList.toggle("visible", showHint);
+        btnToggleHint.textContent = showHint ? "💡 Skrýt nápovědu" : "💡 Nápověda";
+
+        // Řešení
+        const showSol = state.activeModal.solutionVisible;
+        elSolutionBox.classList.toggle("visible", showSol);
+        btnToggleSolution.textContent = showSol
+          ? "🙈 Skrýt řešení"
+          : "👁 Zobrazit řešení";
+
+        // Stav odehráno / neodehráno
+        elModalPlayedBadge.classList.toggle("visible", isPlayed);
+        btnCloseUnplayed.style.display = isPlayed ? "none" : "";
+        btnMarkPlayed.style.display = isPlayed ? "none" : "";
+        btnMarkUnplayed.style.display = isPlayed ? "" : "none";
+        btnClosePlayed.style.display = isPlayed ? "" : "none";
+      }
+
+      function openQuestion(id, restoredModalState = null) {
+        const q = questionMap.get(id);
+        if (!q) return;
+
+        stopTimer();
+        const isPlayed = Boolean(state.played[id]);
+
+        if (restoredModalState) {
+          state.activeModal = restoredModalState;
+        } else {
+          state.activeModal = {
+            id: q.id,
+            remainingSeconds: q.resolvedTime,
+            totalSeconds: q.resolvedTime,
+            hintVisible: false,
+            solutionVisible: false,
+          };
+        }
+
+        elModalCategory.textContent = q.categoryName;
+        elModalPoints.textContent = `${q.points} bodů`;
+
+        renderQuestionContent(q);
+        syncModalVisibilityFlags();
+        updateTimerUI();
+
+        elModalBody.scrollTop = 0;
+        elQuestionModal.classList.add("open");
+        saveState();
+        updateProgressUI();
+
+        // Při novém otevření neodehrané otázky spustíme časovač, pokud je to zapnuté v konfiguraci.
+        // Při obnovení stránky (restoredModalState) zůstane časovač bezpečně pozastavený.
+        if (!restoredModalState && !isPlayed && GAME_CONFIG.autoStartTimer) {
+          startTimer();
+        }
+      }
+
+      function closeQuestionModal() {
+        stopTimer();
+        state.activeModal = null;
+        elQuestionModal.classList.remove("open");
+        saveState();
+        updateProgressUI();
+      }
+
+      function markCurrentPlayed() {
+        if (!state.activeModal) return;
+        state.played[state.activeModal.id] = true;
+        closeQuestionModal();
+        renderBoard();
+      }
+
+      function markCurrentUnplayed() {
+        if (!state.activeModal) return;
+        delete state.played[state.activeModal.id];
+        closeQuestionModal();
+        renderBoard();
+      }
+
+      /* -------------------------------------------------------------------
+         DIALOGY A OVLÁDACÍ PRVKY
+         ------------------------------------------------------------------- */
+      function openResetDialog() {
+        elResetModal.classList.add("open");
+      }
+
+      function closeResetDialog() {
+        elResetModal.classList.remove("open");
+      }
+
+      function confirmResetGame() {
+        stopTimer();
+        state.played = {};
+        state.activeModal = null;
+        elQuestionModal.classList.remove("open");
+        closeResetDialog();
+        saveState();
+        renderBoard();
+      }
+
+      function openHelpDialog() {
+        elHelpModal.classList.add("open");
+      }
+
+      function closeHelpDialog() {
+        elHelpModal.classList.remove("open");
+      }
+
+      function openLightbox(src, alt) {
+        if (!src) return;
+        elLightboxImg.src = src;
+        elLightboxImg.alt = alt || "";
+        elLightbox.classList.add("open");
+      }
+
+      function closeLightbox() {
+        elLightbox.classList.remove("open");
+        elLightboxImg.src = "";
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         UDÁLOSTI (KLIKNUTÍ + KLÁVESOVÉ ZKRATKY)
+         ------------------------------------------------------------------- */
+      btnSound.addEventListener("click", () => {
+        state.muted = !state.muted;
+        applySoundUI();
+        saveState();
+      });
+
+      btnTheme.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyThemeUI();
+        saveState();
+      });
+
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+      btnHelp.addEventListener("click", openHelpDialog);
+      btnHelpClose.addEventListener("click", closeHelpDialog);
+      btnReset.addEventListener("click", openResetDialog);
+      btnResetBanner.addEventListener("click", openResetDialog);
+      btnResetCancel.addEventListener("click", closeResetDialog);
+      btnResetConfirm.addEventListener("click", confirmResetGame);
+
+      btnTimerToggle.addEventListener("click", toggleTimer);
+      btnTimerMinus.addEventListener("click", () => adjustTimer(-30));
+      btnTimerPlus.addEventListener("click", () => adjustTimer(30));
+      btnTimerReset.addEventListener("click", resetTimer);
+
+      btnToggleHint.addEventListener("click", () => {
+        if (!state.activeModal) return;
+        state.activeModal.hintVisible = !state.activeModal.hintVisible;
+        syncModalVisibilityFlags();
+        saveState();
+      });
+
+      btnToggleSolution.addEventListener("click", () => {
+        if (!state.activeModal) return;
+        state.activeModal.solutionVisible = !state.activeModal.solutionVisible;
+        if (state.activeModal.solutionVisible && timerRunning) {
+          // Při odhalení výsledku dává smysl časovač pozastavit
+          stopTimer();
+        }
+        syncModalVisibilityFlags();
+        saveState();
+        if (state.activeModal.solutionVisible) {
+          elSolutionBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+
+      btnCloseUnplayed.addEventListener("click", closeQuestionModal);
+      btnClosePlayed.addEventListener("click", closeQuestionModal);
+      btnMarkPlayed.addEventListener("click", markCurrentPlayed);
+      btnMarkUnplayed.addEventListener("click", markCurrentUnplayed);
+
+      // Kliknutí mimo kartu dialogu zavře okno
+      elResetModal.addEventListener("click", (e) => {
+        if (e.target === elResetModal) closeResetDialog();
+      });
+      elHelpModal.addEventListener("click", (e) => {
+        if (e.target === elHelpModal) closeHelpDialog();
+      });
+
+      // Zvětšení obrázků
+      elQuestionImg.addEventListener("click", () =>
+        openLightbox(elQuestionImg.src, elQuestionImg.alt)
+      );
+      elSolutionImg.addEventListener("click", () =>
+        openLightbox(elSolutionImg.src, elSolutionImg.alt)
+      );
+      elLightbox.addEventListener("click", closeLightbox);
+
+      // Klávesové zkratky
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        // Nejdřív řešíme Escape podle vrstvy nahoře
+        if (e.key === "Escape") {
+          if (elLightbox.classList.contains("open")) {
+            closeLightbox();
+            return;
+          }
+          if (elResetModal.classList.contains("open")) {
+            closeResetDialog();
+            return;
+          }
+          if (elHelpModal.classList.contains("open")) {
+            closeHelpDialog();
+            return;
+          }
+          if (state.activeModal) {
+            closeQuestionModal();
+            return;
+          }
+        }
+
+        // Pokud je otevřen jiný dialog nebo lightbox, další zkratky ignorujeme
+        if (
+          elLightbox.classList.contains("open") ||
+          elResetModal.classList.contains("open") ||
+          elHelpModal.classList.contains("open")
+        ) {
+          return;
+        }
+
+        const key = e.key.toLowerCase();
+
+        if (key === "f") {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+        if (key === "m") {
+          e.preventDefault();
+          state.muted = !state.muted;
+          applySoundUI();
+          saveState();
+          return;
+        }
+        if (e.key === "?") {
+          e.preventDefault();
+          openHelpDialog();
+          return;
+        }
+
+        // Zkratky platné uvnitř otevřeného příkladu
+        if (state.activeModal) {
+          if (e.code === "Space") {
+            e.preventDefault();
+            toggleTimer();
+          } else if (key === "o") {
+            e.preventDefault();
+            btnToggleSolution.click();
+          } else if (key === "n") {
+            const q = questionMap.get(state.activeModal.id);
+            if (q && q.hint) {
+              e.preventDefault();
+              btnToggleHint.click();
+            }
+          } else if (e.key === "+" || e.key === "=") {
+            e.preventDefault();
+            adjustTimer(30);
+          } else if (e.key === "-" || e.key === "_") {
+            e.preventDefault();
+            adjustTimer(-30);
+          }
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         INICIALIZACE
+         ------------------------------------------------------------------- */
+      document.title = GAME_CONFIG.title;
+      elTitle.textContent = GAME_CONFIG.title;
+      elSubtitle.textContent = GAME_CONFIG.subtitle || "";
+
+      loadState();
+      applyThemeUI();
+      applySoundUI();
+      renderBoard();
+
+      // Pokud byla stránka obnovena uprostřed příkladu, vrátíme ho přesně na místo (s pozastaveným časem)
+      if (state.activeModal) {
+        openQuestion(state.activeModal.id, state.activeModal);
+      }
+    })();
+  </script>
+</body>
+</html>
