@@ -399,6 +399,7 @@
     }
 
     .btn-accent:hover:not(:disabled) {
+      background: var(--active-solid);
       filter: brightness(1.1);
       border-color: transparent;
     }
@@ -410,6 +411,7 @@
     }
 
     .btn-success:hover:not(:disabled) {
+      background: var(--accent-green);
       filter: brightness(1.08);
       border-color: transparent;
     }
@@ -421,6 +423,7 @@
     }
 
     .btn-danger:hover:not(:disabled) {
+      background: var(--accent-red);
       filter: brightness(1.08);
       border-color: transparent;
     }
@@ -876,10 +879,36 @@
       color: var(--text-primary);
     }
 
+    .question-text.has-steps {
+      font-size: calc(clamp(1.2rem, 1.85vw, 1.72rem) * var(--q-scale));
+      line-height: 1.38;
+    }
+
+    .question-text strong,
+    .solution-body strong,
+    .hint-body strong,
+    .trap-body strong {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .question-text em,
+    .solution-body em,
+    .hint-body em,
+    .trap-body em {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
     .question-text p,
     .solution-body p,
-    .hint-body p {
-      margin: 0 0 0.7em 0;
+    .hint-body p,
+    .trap-body p {
+      margin: 0 0 0.65em 0;
+    }
+
+    .question-text.has-steps p {
+      margin: 0 0 0.45em 0;
     }
 
     .answer-highlight p {
@@ -888,8 +917,95 @@
 
     .question-text p:last-child,
     .solution-body p:last-child,
-    .hint-body p:last-child {
+    .hint-body p:last-child,
+    .trap-body p:last-child {
       margin-bottom: 0;
+    }
+
+    /* Seznam kroků pro kategorii Hledání chyb */
+    .step-list {
+      list-style: none;
+      margin: 0.45em 0 0.65em 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-list li {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 7px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-bar);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .step-badge {
+      flex: 0 0 auto;
+      min-width: 5.2em;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.86em;
+      color: var(--active-text);
+    }
+
+    .step-content {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .step-content .katex {
+      font-size: 1em;
+    }
+
+    /* Cermat past v řešení */
+    .trap-box {
+      display: none;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--accent-amber-border);
+      border-left: 4px solid var(--accent-amber);
+    }
+
+    .trap-box.visible {
+      display: block;
+    }
+
+    .trap-box .box-label {
+      color: var(--accent-amber);
+      margin-bottom: 4px;
+    }
+
+    .trap-body {
+      font-size: calc(clamp(1.1rem, 1.55vw, 1.48rem) * var(--q-scale));
+      line-height: 1.48;
+      color: var(--text-primary);
+    }
+
+    /* Dialog pravidel */
+    .dialog-card-wide {
+      width: min(760px, 94vw);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .rules-list {
+      margin: 14px 0 22px 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      font-size: 1rem;
+    }
+
+    .rules-list strong {
+      color: var(--text-primary);
     }
 
     .media-wrap {
@@ -1257,6 +1373,13 @@
           </svg>
         </button>
 
+        <button class="btn" id="btn-rules" type="button" title="Pravidla hry pro promítnutí">
+          <span class="btn-label-hide-sm">Pravidla</span>
+          <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </button>
+
         <button class="btn btn-icon" id="btn-help" type="button" title="Klávesové zkratky (?)" aria-label="Klávesové zkratky">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
@@ -1406,6 +1529,22 @@
     </div>
   </div>
 
+  <!-- Pravidla hry (k promítnutí před začátkem) -->
+  <div class="modal-overlay" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-dialog-title">
+    <div class="dialog-card dialog-card-wide">
+      <h2 class="dialog-title" id="rules-dialog-title">Pravidla hry (Hromadný režim)</h2>
+      <ul class="rules-list">
+        <li><strong>Průběh kola:</strong> Týmy se střídají ve výběru políčka po směru hodinových ručiček. Počítají ale <strong>všechny stoly najednou v tichosti</strong> na čas (2 min pro 100–200 b, 3 min pro 300–400 b).</li>
+        <li><strong>Odevzdání a body:</strong> Na povel všechny stoly zvednou lísteček s výsledkem najednou. Plné body bere každý úspěšný tým, za chybu je <strong>0 bodů</strong> (body se nestrhávají).</li>
+        <li><strong>Sázka (poslední 2 kola):</strong> Tým může před odkrytím políčka nahlásit Sázku — při správném výsledku bere dvojnásobek, při chybě se odečítá polovina hodnoty políčka.</li>
+        <li><strong>Kategorie „Hledání chyb“:</strong> Platí pravidlo <em>chyby z přenosu</em> — hlásí se jen ten řádek, kde vznikla nová chyba oproti řádku těsně nad ním (správný výpočet se špatným číslem z dřívějška už není nová chyba).</li>
+      </ul>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" id="btn-rules-close" type="button">Jdeme hrát</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Nápověda klávesových zkratek -->
   <div class="modal-overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title">
     <div class="dialog-card">
@@ -1454,28 +1593,10 @@
 
     const tex = String.raw;
 
-    // Ukázkový vložený SVG obrázek pro geometrii (můžete smazat a používat vlastní .png/.svg soubory)
-    const DEMO_TRIANGLE_SVG =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
-          <rect width="380" height="220" fill="#ffffff"/>
-          <polygon points="62,174 328,174 62,42" fill="#effaf6" stroke="#181b24" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="62" y="154" width="20" height="20" fill="none" stroke="#181b24" stroke-width="2"/>
-          <circle cx="72" cy="164" r="2.2" fill="#181b24"/>
-          <text x="40" y="186" font-family="sans-serif" font-size="18" font-weight="700" fill="#181b24">C</text>
-          <text x="336" y="186" font-family="sans-serif" font-size="18" font-weight="700" fill="#181b24">B</text>
-          <text x="40" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#181b24">A</text>
-          <text x="166" y="202" font-family="sans-serif" font-size="18" font-weight="700" fill="#0c6e53">a = 12 cm</text>
-          <text x="14" y="116" font-family="sans-serif" font-size="18" font-weight="700" fill="#0c6e53" transform="rotate(-90 28 116)">b = 5 cm</text>
-          <text x="200" y="94" font-family="sans-serif" font-size="19" font-weight="700" fill="#cf4a2e">c = ?</text>
-        </svg>`
-      );
-
     const GAME_CONFIG = {
-      gameId: "jpz-riskuj-sada-1",
-      title: "Matematické Riskuj!",
-      subtitle: "4×4 · Ukázková šablona",
+      gameId: "cermat-riskuj-9-sada-1",
+      title: "Cermat Riskuj",
+      subtitle: "9. třída · 4×4",
 
       // Výchozí čas v sekundách podle bodů (100 a 200 -> 2 min, 300 a 400 -> 3 min)
       defaultTimes: {
@@ -1490,151 +1611,176 @@
 
       categories: [
         {
-          name: "Výrazy a rovnice",
+          name: "Převody & Mocniny",
           questions: [
             {
               points: 100,
-              question: tex`Vypočítejte hodnotu výrazu a zapište výsledek jako zlomek v základním tvaru:
-$$\frac{3}{4} + \frac{5}{6} - \frac{1}{3}$$`,
-              answer: tex`$\frac{5}{4}$ (nebo $1\frac{1}{4}$)`,
-              solution: tex`Společný jmenovatel je $12$:
-$$\frac{9 + 10 - 4}{12} = \frac{15}{12} = \frac{5}{4}$$`,
+              question: tex`Vypočtěte, o kolik litrů je objem $0{,}35\text{ m}^3$ větší než objem $80\text{ l}$.`,
+              answer: tex`$270\text{ l}$`,
+              solution: tex`$0{,}35\text{ m}^3 = 350\text{ l}$, takže $350\text{ l} - 80\text{ l} = 270\text{ l}$.`,
+              trap: tex`$1\text{ m}^3$ je $1\,000$ litrů, ne $100$ litrů.`,
             },
             {
               points: 200,
-              question: tex`Zjednodušte algebraický výraz:
-$$(2x - 3)^2 - 4x(x - 5)$$`,
-              hint: tex`Použijte vzorec $(a - b)^2 = a^2 - 2ab + b^2$ a dejte pozor na znaménko mínus před závorkou.`,
-              answer: tex`$8x + 9$`,
-              solution: tex`Roznásobíme obě části:
-$$(4x^2 - 12x + 9) - (4x^2 - 20x) = 4x^2 - 12x + 9 - 4x^2 + 20x = 8x + 9$$`,
+              question: tex`Vypočtěte:
+$$(1{,}1^2 + 0{,}7^2) : 2 =$$`,
+              answer: tex`$0{,}85$ *(nebo $\frac{17}{20}$)*`,
+              solution: tex`$(1{,}21 + 0{,}49) : 2 = 1{,}7 : 2 = 0{,}85$`,
+              trap: tex`Mocnina není násobení dvěma a posouvá dvě desetinná místa ($0{,}7^2 = 0{,}49$, ne $4{,}9$).`,
             },
             {
               points: 300,
-              question: tex`Řešte rovnici v oboru reálných čísel:
-$$\frac{2x - 1}{3} - \frac{x + 2}{6} = 1$$`,
-              answer: tex`$x = \frac{10}{3}$`,
-              solution: tex`Vynásobíme celou rovnici číslem $6$:
-$$2(2x - 1) - (x + 2) = 6$$
-$$4x - 2 - x - 2 = 6 \implies 3x = 10 \implies x = \frac{10}{3}$$`,
+              question: tex`Vypočtěte v **litrech**:
+$$0{,}04\text{ m}^3 + 3\,500\text{ cm}^3 - 12{,}5\text{ l} =$$`,
+              answer: tex`$31\text{ l}$`,
+              solution: tex`$40\text{ l} + 3{,}5\text{ l} - 12{,}5\text{ l} = 31\text{ l}$`,
+              trap: tex`$1\text{ l} = 1\,000\text{ cm}^3$, takže $3\,500\text{ cm}^3$ dělíme tisícem ($3{,}5\text{ l}$), ne stovkou.`,
             },
             {
               points: 400,
-              question: tex`Řešte soustavu rovnic:
-$$2x + 3y = 13$$
-$$5x - y = 7$$`,
-              hint: tex`Z druhé rovnice si snadno vyjádříte $y = 5x - 7$.`,
-              answer: tex`$x = 2,\; y = 3$`,
-              solution: tex`Dosadíme $y = 5x - 7$ do první rovnice:
-$$2x + 3(5x - 7) = 13 \implies 17x = 34 \implies x = 2$$
-Poté $y = 5 \cdot 2 - 7 = 3$.`,
+              question: tex`Vypočtěte:
+$$\dfrac{1{,}6^2 - 0{,}4^2}{0{,}3^2 + 0{,}1^2} =$$`,
+              answer: tex`$24$`,
+              solution: tex`$$\dfrac{2{,}56 - 0{,}16}{0{,}09 + 0{,}01} = \dfrac{2{,}4}{0{,}1} = 24$$`,
+              trap: tex`$0{,}3^2 = 0{,}09$ a $0{,}1^2 = 0{,}01$ – při umocnění čísla menšího než $1$ výsledek zmenšujeme.`,
             },
           ],
         },
         {
-          name: "Procenta a poměry",
+          name: "Zlomky & Rovnice",
           questions: [
             {
               points: 100,
-              question: tex`Batoh stál původně $1\,200\text{ Kč}$ a byl zlevněn o $15\,\%$. Kolik korun stojí po slevě?`,
-              answer: tex`$1\,020\text{ Kč}$`,
-              solution: tex`$15\,\%$ z $1\,200$ je $0{,}15 \cdot 1\,200 = 180\text{ Kč}$.
-Nová cena: $1\,200 - 180 = 1\,020\text{ Kč}$.`,
+              question: tex`Vypočtěte a výsledek zapište zlomkem v **základním tvaru**:
+$$\dfrac{2}{3} - \dfrac{2}{3} \cdot (1 - 0{,}25) =$$`,
+              answer: tex`$\dfrac{1}{6}$`,
+              solution: tex`$\dfrac{2}{3} - \dfrac{2}{3} \cdot \dfrac{3}{4} = \dfrac{2}{3} - \dfrac{1}{2} = \dfrac{1}{6}$`,
+              trap: tex`Násobení má přednost – nesmíte nejdřív odečíst $\frac{2}{3} - \frac{2}{3} = 0$.`,
             },
             {
               points: 200,
-              question: tex`Částku $4\,500\text{ Kč}$ si rozdělili tři sourozenci v poměru $2 : 3 : 4$. Kolik korun dostal ten, který dostal nejvíce?`,
-              answer: tex`$2\,000\text{ Kč}$`,
-              solution: tex`Celkem je $2 + 3 + 4 = 9$ dílů.
-Jeden díl: $4\,500 : 9 = 500\text{ Kč}$.
-Největší podíl: $4 \cdot 500 = 2\,000\text{ Kč}$.`,
+              question: tex`Řešte rovnici:
+$$x - \dfrac{2x - 3}{5} = 3$$`,
+              answer: tex`$x = 4$`,
+              solution: tex`$5x - (2x - 3) = 15 \implies 3x = 12 \implies x = 4$`,
+              trap: tex`Mínus před zlomkovou čárou změní znaménko celému čitateli (vzniká $+3$, ne $-3$).`,
             },
             {
               points: 300,
-              question: tex`Po zdražení o $20\,\%$ stojí bunda $1\,800\text{ Kč}$. Jaká byla její původní cena před zdražením?`,
-              hint: tex`Cena $1\,800\text{ Kč}$ odpovídá $120\,\%$ původní ceny.`,
-              answer: tex`$1\,500\text{ Kč}$`,
-              solution: tex`$120\,\% \dots 1\,800\text{ Kč}$
-$1\,\% \dots 15\text{ Kč}$
-$100\,\% \dots 1\,500\text{ Kč}$.`,
+              question: tex`Vypočtěte a výsledek zapište zlomkem v **základním tvaru**:
+$$\dfrac{\frac{5}{6} - \frac{3}{4}}{0{,}5 - \frac{2}{5} \cdot \frac{5}{12}} =$$`,
+              answer: tex`$\dfrac{1}{4}$`,
+              solution: tex`$$\dfrac{\frac{1}{12}}{\frac{1}{2} - \frac{1}{6}} = \dfrac{\frac{1}{12}}{\frac{1}{3}} = \dfrac{3}{12} = \dfrac{1}{4}$$`,
+              trap: tex`Při odčítání v čitateli se nesmí krátit křížem a konečný zlomek $\frac{3}{12}$ musíte zkrátit.`,
             },
             {
               points: 400,
-              question: tex`Zboží bylo nejprve zlevněno o $20\,\%$ a poté bylo z nové ceny opět zdraženo o $25\,\%$. O kolik procent se změnila výsledná cena oproti původní?`,
-              answer: tex`Nezměnila se ($0\,\%$)`,
-              solution: tex`Označme původní cenu $p$.
-Po slevě o $20\,\%$: $0{,}8p$.
-Po zdražení o $25\,\%$: $1{,}25 \cdot 0{,}8p = 1{,}0p = p$.`,
+              question: tex`Řešte rovnici *(tip: nejdřív roznásob závorku!)*:
+$$\dfrac{7}{3} - \left(x - \dfrac{5}{6}\right) \cdot 3 = \dfrac{1}{3}x + \dfrac{3}{2}$$`,
+              answer: tex`$x = 1$`,
+              solution: tex`$\dfrac{7}{3} - 3x + \dfrac{5}{2} = \dfrac{1}{3}x + \dfrac{3}{2} \;/\cdot 6 \implies 29 - 18x = 2x + 9 \implies x = 1$`,
+              trap: tex`Nejdřív roznásobit závorku (z $\frac{15}{6}$ zbude $\frac{5}{2}$) a pohlídat mínus krát mínus u $+\frac{5}{2}$.`,
             },
           ],
         },
         {
-          name: "Geometrie",
+          name: "Co odešlo vs. Co zbylo",
           questions: [
             {
               points: 100,
-              question: tex`V pravoúhlém trojúhelníku $ABC$ jsou odvěsny $a = 12\text{ cm}$ a $b = 5\text{ cm}$. Určete délku přepony $c$.`,
-              questionImage: DEMO_TRIANGLE_SVG,
-              answer: tex`$c = 13\text{ cm}$`,
-              solution: tex`Podle Pythagorovy věty:
-$$c = \sqrt{12^2 + 5^2} = \sqrt{144 + 25} = \sqrt{169} = 13\text{ cm}$$`,
+              question: tex`Jakub má $x$ korun. V papírnictví utratil $35\,\%$ svých peněz a pak mu babička dala ještě $120\text{ Kč}$. Vyjádřete jedním zjednodušeným výrazem s $x$, kolik korun Jakubovi **nyní zbývá (má u sebe)**.`,
+              answer: tex`$0{,}65x + 120$ *(i $\frac{13}{20}x + 120$)*`,
+              solution: tex`$100\,\% - 35\,\% = 65\,\% \to 0{,}65x$, po přidání babiččiných peněz: $0{,}65x + 120$.`,
+              trap: tex`Ptejte se, co **zbylo** ($65\,\%$), ne co utratil ($35\,\%$), a nezapomeňte přilepit $x$.`,
             },
             {
               points: 200,
-              question: tex`V rovnoramenném trojúhelníku je vnitřní úhel při hlavním vrcholu roven $48^\circ$. Jak velký je každý z vnitřních úhlů při základně?`,
-              answer: tex`$66^\circ$`,
-              solution: tex`Součet úhlů v trojúhelníku je $180^\circ$.
-Úhly při základně jsou shodné: $\frac{180^\circ - 48^\circ}{2} = \frac{132^\circ}{2} = 66^\circ$.`,
+              question: tex`V cukrárně dopoledne prodali **tři sedminy** všech připravených větrníků. Odpoledne prodali zbývajících $48$ větrníků. Kolik větrníků bylo v cukrárně připraveno celkem?`,
+              answer: tex`$84$ větrníků`,
+              solution: tex`Zbylo $\dfrac{4}{7} = 48 \implies \dfrac{1}{7} = 12 \implies \dfrac{7}{7} = 84$ větrníků.`,
+              trap: tex`$48$ kusů jsou zbylé $4$ dílky (ne prodané $3$), takže dělíte čtyřkou.`,
             },
             {
               points: 300,
-              question: tex`Obvod kruhu je $12\pi\text{ cm}$. Vypočítejte obsah tohoto kruhu (výsledek ponechte s $\pi$).`,
-              answer: tex`$S = 36\pi\text{ cm}^2$`,
-              solution: tex`Z obvodu $o = 2\pi r = 12\pi$ určíme poloměr $r = 6\text{ cm}$.
-Obsah kruhu: $S = \pi r^2 = \pi \cdot 6^2 = 36\pi\text{ cm}^2$.`,
+              question: tex`Po prvním dni prodeje **zbylo** na skladu $65\,\%$ vánočních stromečků. Druhý den se prodalo $72$ stromečků a třetí den se prodala zbývající **jedna pětina** všech původních stromečků. Kolik stromečků bylo na skladu původně?`,
+              answer: tex`$160$ stromečků`,
+              solution: tex`2. den $= 65\,\% - 20\,\% = 45\,\% = 72 \implies \dfrac{9}{20} = 72 \implies \dfrac{1}{20} = 8 \implies 160$ stromečků.`,
+              trap: tex`V zadání stojí, že $65\,\%$ **zbylo** (ne že se prodalo) – třetí den ($\frac{1}{5} = 20\,\%$) berete z tohoto zbytku.`,
             },
             {
               points: 400,
-              question: tex`Akvárium tvaru kvádru má rozměry dna $50\text{ cm} \times 30\text{ cm}$ a je naplněno vodou do výšky $24\text{ cm}$. Kolik litrů vody je v akváriu?`,
-              hint: tex`Převeďte rozměry na decimetry: $1\text{ dm}^3 = 1\text{ litr}$.`,
-              answer: tex`$36\text{ litrů}$`,
-              solution: tex`Rozměry v decimetrech: $5\text{ dm}$, $3\text{ dm}$ a výška vody $2{,}4\text{ dm}$.
-$$V = 5 \cdot 3 \cdot 2{,}4 = 36\text{ dm}^3 = 36\text{ l}$$`,
+              question: tex`Filip má ve sbírce o $9$ kartiček více než David. Oba věnovali část své sbírky bratrovi: Filip věnoval **pět devítin** své sbírky a David **jednu třetinu** své sbírky. Poté zůstal oběma chlapcům doma **stejný** počet kartiček. Kolik kartiček měl původně **Filip**?`,
+              answer: tex`$27$ kartiček`,
+              solution: tex`$\dfrac{4}{9}(x + 9) = \dfrac{2}{3}x \;/\cdot 9 \implies 4x + 36 = 6x \implies x = 18$ (David).
+Filip měl původně $18 + 9 = 27$ kartiček.`,
+              trap: tex`Srovnáváte zbytky ($\frac{4}{9}$ a $\frac{2}{3}$), a nakonec si zkontrolujte otázku – ptá se na **Filipa** ($x + 9$), ne Davida.`,
             },
           ],
         },
         {
-          name: "Slovní úlohy",
+          name: "Hledání chyb",
           questions: [
             {
               points: 100,
-              question: tex`Cyklista jel stálou rychlostí $18\text{ km/h}$ po dobu $1\text{ hodiny a } 20\text{ minut}$. Jakou vzdálenost ujel?`,
-              answer: tex`$24\text{ km}$`,
-              solution: tex`Čas $t = 1\frac{20}{60}\text{ h} = \frac{4}{3}\text{ h}$.
-Dráha $s = v \cdot t = 18 \cdot \frac{4}{3} = 24\text{ km}$.`,
+              question: tex`Žák řešil rovnici:
+$$\dfrac{x}{4} + 2 = 11 - \dfrac{x}{2}$$
+- **Krok 1:** $\dfrac{x}{4} + \dfrac{x}{2} + 2 = 11$
+- **Krok 2:** $\dfrac{x}{4} + \dfrac{2x}{4} + 2 = 11$
+- **Krok 3:** $x + 2x + 2 = 44$
+- **Krok 4:** $3x + 2 = 44$
+- **Krok 5:** $3x = 42$
+- **Krok 6:** $x = 14$
+*Úkol:* V postupu je **jedna chyba**. Na lísteček napiš **číslo chybného kroku** a zapiš tento řádek **správně**.`,
+              answer: tex`**Krok 3:** $x + 2x + 8 = 44$ *(i $3x + 8 = 44$)*`,
+              solution: tex`Kroky 1 a 2 jsou správně. V Kroku 3 násobil $\cdot 4$, ale nevynásobil $+2$. *(Správný kořen by byl $x = 12$.)*`,
+              trap: tex`Když se zbavujete zlomků, musíte jmenovatelem vynásobit i každé „schované“ celé číslo bez zlomku.`,
             },
             {
               points: 200,
-              question: tex`Otec je dnes čtyřikrát starší než syn. Za $6$ let bude otec jen třikrát starší než syn. Kolik let je dnes synovi?`,
-              answer: tex`$12\text{ let}$`,
-              solution: tex`Nechť synovi je dnes $x$ let, otci $4x$ let.
-Za $6$ let: $4x + 6 = 3(x + 6) \implies 4x + 6 = 3x + 18 \implies x = 12$.`,
+              question: tex`Žák řešil rovnici:
+$$\dfrac{1}{3} + \left(x - \dfrac{1}{3}\right) \cdot 2 = 4 - \dfrac{1}{3}$$
+- **Krok 1:** $\left(x - \dfrac{1}{3}\right) \cdot 2 = 4 - \dfrac{2}{3}$
+- **Krok 2:** $\left(x - \dfrac{1}{3}\right) \cdot 2 = \dfrac{10}{3}$
+- **Krok 3:** $(3x - 1) \cdot 6 = 10$
+- **Krok 4:** $18x - 6 = 10$
+- **Krok 5:** $18x = 16$
+- **Krok 6:** $x = \dfrac{8}{9}$
+*Úkol:* V postupu je **jedna chyba**. Na lísteček napiš **číslo chybného kroku** a zapiš tento řádek **správně**.`,
+              answer: tex`**Krok 3:** $(3x - 1)\cdot 2 = 10$ *(i $(x - \frac{1}{3})\cdot 6 = 10$ nebo $6x - 2 = 10$)*`,
+              solution: tex`Kroky 1 a 2 jsou správně. V Kroku 3 násobil $\cdot 3$ závorku i dvojku za ní. *(Správný kořen by byl $x = 2$.)*`,
+              trap: tex`Závorka přilepená násobením je jeden balík – násobíte buď vnitřek závorky, nebo číslo za ní, nikdy obojí.`,
             },
             {
               points: 300,
-              question: tex`Tři stejná čerpadla napustí bazén za $8\text{ hodin}$. Za kolik hodin napustí tentýž bazén čtyři stejná čerpadla?`,
-              answer: tex`$6\text{ hodin}$`,
-              solution: tex`Jde o nepřímou úměrnost: více čerpadel znamená kratší čas.
-$$3 \cdot 8 = 4 \cdot t \implies t = \frac{24}{4} = 6\text{ hodin}$$`,
+              question: tex`Žák vypočítal příklad:
+$$-\dfrac{3}{4} + \dfrac{3}{4} \cdot (0{,}6 - 1) - \left(-\dfrac{1}{4}\right)$$
+- **Krok 1:** $= -\dfrac{3}{4} + \dfrac{3}{4} \cdot (-0{,}4) - \left(-\dfrac{1}{4}\right)$
+- **Krok 2:** $= -\dfrac{3}{4} + \dfrac{3}{4} \cdot \left(-\dfrac{2}{5}\right) - \left(-\dfrac{1}{4}\right)$
+- **Krok 3:** $= 0 \cdot \left(-\dfrac{2}{5}\right) - \left(-\dfrac{1}{4}\right)$
+- **Krok 4:** $= 0 - \dfrac{1}{4}$
+- **Krok 5:** $= -\dfrac{1}{4}$
+*Úkol:* V postupu jsou **dvě chyby**. Na lísteček napiš **čísla obou chybných kroků** a dopočítej **správný výsledek** (zlomkem v základním tvaru).`,
+              answer: tex`**Kroky 3 a 4;** výsledek $-\dfrac{4}{5}$`,
+              solution: tex`Kroky 1 a 2 jsou správně. **Krok 3:** přednost násobení. **Krok 4:** $-\left(-\frac{1}{4}\right) = +\frac{1}{4}$.
+Oprava: $-\dfrac{3}{4} - \dfrac{3}{10} + \dfrac{1}{4} = -\dfrac{8}{10} = -\dfrac{4}{5}$.`,
+              trap: tex`Násobení má vždy přednost před sčítáním a mínus před záporným číslem mění znaménko na plus.`,
             },
             {
               points: 400,
-              question: tex`V krabici jsou červené a modré kuličky. Červených je o $8$ více než modrých. Kdybychom přidali $4$ modré kuličky, byl by poměr červených ku modrým $5 : 4$. Kolik kuliček bylo v krabici původně celkem?`,
-              hint: tex`Označte původní počet modrých kuliček $m$, pak červených je $m + 8$.`,
-              answer: tex`$32\text{ kuliček}$`,
-              solution: tex`Po přidání $4$ modrých platí:
-$$\frac{m + 8}{m + 4} = \frac{5}{4} \implies 4(m + 8) = 5(m + 4) \implies 4m + 32 = 5m + 20 \implies m = 12$$
-Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
+              question: tex`Žák řešil rovnici:
+$$\dfrac{2x + 1}{3} - \dfrac{x - 4}{2} = 1 + 0{,}5 \cdot (x - 2)$$
+- **Krok 1:** $\dfrac{2x + 1}{3} - \dfrac{x - 4}{2} = 1 + \dfrac{1}{2} \cdot (x - 2)$
+- **Krok 2:** $\dfrac{2x + 1}{3} - \dfrac{x - 4}{2} = 1 + \dfrac{1}{2}x - 2$
+- **Krok 3:** $\dfrac{2x + 1}{3} - \dfrac{x - 4}{2} = \dfrac{1}{2}x - 1$
+- **Krok 4:** $2(2x + 1) - 3(x - 4) = 3x - 6$
+- **Krok 5:** $4x + 2 - 3x - 12 = 3x - 6$
+- **Krok 6:** $x - 10 = 3x - 6$
+- **Krok 7:** $-4 = 2x \implies x = -2$
+*Úkol:* V postupu jsou **dvě chyby**. Na lísteček napiš **čísla obou chybných kroků** a dopočítej **správný výsledek rovnice** ($x = \text{?}$).`,
+              answer: tex`**Kroky 2 a 5;** výsledek $x = 7$`,
+              solution: tex`**Krok 2:** $\frac{1}{2}(x - 2) = \frac{1}{2}x - 1$ (ne $-2$). **Krok 5:** $-3(x - 4) = -3x + 12$ (ne $-12$).
+Oprava: $\dfrac{2x + 1}{3} - \dfrac{x - 4}{2} = \dfrac{1}{2}x \;/\cdot 6 \implies 4x + 2 - 3x + 12 = 3x \implies 14 = 2x \implies x = 7$.`,
+              trap: tex`Pozor na dvojitou klasiku: zapomenuté druhé číslo při roznásobení závorky a mínus krát mínus po mínusu před zlomkem.`,
             },
           ],
         },
@@ -1661,6 +1807,7 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
       const btnTheme = document.getElementById("btn-theme");
       const iconTheme = document.getElementById("icon-theme");
       const btnFullscreen = document.getElementById("btn-fullscreen");
+      const btnRules = document.getElementById("btn-rules");
       const btnHelp = document.getElementById("btn-help");
       const btnReset = document.getElementById("btn-reset");
       const btnResetBanner = document.getElementById("btn-reset-banner");
@@ -1706,6 +1853,9 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
       const elResetModal = document.getElementById("reset-modal");
       const btnResetCancel = document.getElementById("btn-reset-cancel");
       const btnResetConfirm = document.getElementById("btn-reset-confirm");
+
+      const elRulesModal = document.getElementById("rules-modal");
+      const btnRulesClose = document.getElementById("btn-rules-close");
 
       const elHelpModal = document.getElementById("help-modal");
       const btnHelpClose = document.getElementById("btn-help-close");
@@ -1926,12 +2076,18 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
 
         const replacements = [
           [/\\text\{([^}]*)\}/g, "$1"],
+          [/\\left\(/g, "("],
+          [/\\right\)/g, ")"],
+          [/\\left\[/g, "["],
+          [/\\right\]/g, "]"],
+          [/\\quad/g, "  "],
           [/\\mathbb\{R\}/g, "ℝ"],
           [/\\mathbb\{N\}/g, "ℕ"],
           [/\\mathbb\{Z\}/g, "ℤ"],
           [/\\mathbb\{Q\}/g, "ℚ"],
           [/\\implies/g, " ⇒ "],
           [/\\iff/g, " ⇔ "],
+          [/\\to\b/g, " → "],
           [/\\cdot/g, " · "],
           [/\\times/g, " × "],
           [/\\div/g, " ÷ "],
@@ -1967,7 +2123,7 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
         do {
           prev = out;
           out = out.replace(
-            /\\frac\{([^{}]+)\}\{([^{}]+)\}/g,
+            /\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,
             '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>'
           );
           out = out.replace(
@@ -1985,20 +2141,92 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
         return out;
       }
 
+      function formatInlineMarkdown(text) {
+        return escapeHtml(text)
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      }
+
+      function formatLineWithMath(line, katexAvailable) {
+        const parts = [];
+        const regex = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+        let lastIdx = 0;
+        let match;
+        while ((match = regex.exec(line)) !== null) {
+          if (match.index > lastIdx) {
+            parts.push(formatInlineMarkdown(line.slice(lastIdx, match.index)));
+          }
+          if (match[1] !== undefined) {
+            parts.push(
+              katexAvailable
+                ? escapeHtml(match[0])
+                : `<span class="math-display math-inline">${renderOfflineMathExpression(match[1])}</span>`
+            );
+          } else if (match[2] !== undefined) {
+            parts.push(
+              katexAvailable
+                ? escapeHtml(match[0])
+                : `<span class="math-inline">${renderOfflineMathExpression(match[2])}</span>`
+            );
+          }
+          lastIdx = regex.lastIndex;
+        }
+        if (lastIdx < line.length) {
+          parts.push(formatInlineMarkdown(line.slice(lastIdx)));
+        }
+        return parts.join("");
+      }
+
       function renderRichText(container, rawText) {
         if (!rawText) {
           container.innerHTML = "";
+          container.classList.remove("has-steps");
           return;
         }
 
         const katexAvailable = typeof window.renderMathInElement === "function";
-        const paragraphs = String(rawText).trim().split(/\n+/);
+        const lines = String(rawText)
+          .trim()
+          .split(/\n+/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        const blocks = [];
+        let currentSteps = [];
+        let hasSteps = false;
+
+        const flushSteps = () => {
+          if (currentSteps.length === 0) return;
+          const items = currentSteps
+            .map((itemLine) => {
+              const stepMatch = itemLine.match(/^\*\*(Krok\s*\d+:?)\*\*\s*(.*)$/i);
+              if (stepMatch) {
+                const label = escapeHtml(stepMatch[1].replace(/:$/, ""));
+                const body = formatLineWithMath(stepMatch[2], katexAvailable);
+                return `<li><span class="step-badge">${label}</span><span class="step-content">${body}</span></li>`;
+              }
+              return `<li><span class="step-content">${formatLineWithMath(itemLine, katexAvailable)}</span></li>`;
+            })
+            .join("");
+          blocks.push(`<ul class="step-list">${items}</ul>`);
+          currentSteps = [];
+        };
+
+        for (const line of lines) {
+          if (line.startsWith("- ")) {
+            hasSteps = true;
+            currentSteps.push(line.slice(2).trim());
+          } else {
+            flushSteps();
+            blocks.push(`<p>${formatLineWithMath(line, katexAvailable)}</p>`);
+          }
+        }
+        flushSteps();
+
+        container.classList.toggle("has-steps", hasSteps);
+        container.innerHTML = blocks.join("");
 
         if (katexAvailable) {
-          container.innerHTML = paragraphs
-            .map((line) => `<p>${escapeHtml(line)}</p>`)
-            .join("");
-
           try {
             window.renderMathInElement(container, {
               delimiters: [
@@ -2009,39 +2237,10 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
               ],
               throwOnError: false,
             });
-            return;
           } catch (err) {
             console.warn("KaTeX fallback:", err);
           }
         }
-
-        container.innerHTML = paragraphs
-          .map((line) => {
-            const parts = [];
-            const regex = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
-            let lastIdx = 0;
-            let match;
-            while ((match = regex.exec(line)) !== null) {
-              if (match.index > lastIdx) {
-                parts.push(escapeHtml(line.slice(lastIdx, match.index)));
-              }
-              if (match[1] !== undefined) {
-                parts.push(
-                  `<span class="math-display math-inline">${renderOfflineMathExpression(match[1])}</span>`
-                );
-              } else if (match[2] !== undefined) {
-                parts.push(
-                  `<span class="math-inline">${renderOfflineMathExpression(match[2])}</span>`
-                );
-              }
-              lastIdx = regex.lastIndex;
-            }
-            if (lastIdx < line.length) {
-              parts.push(escapeHtml(line.slice(lastIdx)));
-            }
-            return `<p>${parts.join("")}</p>`;
-          })
-          .join("");
       }
 
       window.__onKatexReady = () => {
@@ -2435,6 +2634,14 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
         renderBoard();
       }
 
+      function openRulesDialog() {
+        elRulesModal.classList.add("open");
+      }
+
+      function closeRulesDialog() {
+        elRulesModal.classList.remove("open");
+      }
+
       function openHelpDialog() {
         elHelpModal.classList.add("open");
       }
@@ -2487,6 +2694,8 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
       });
 
       btnFullscreen.addEventListener("click", toggleFullscreen);
+      btnRules.addEventListener("click", openRulesDialog);
+      btnRulesClose.addEventListener("click", closeRulesDialog);
       btnHelp.addEventListener("click", openHelpDialog);
       btnHelpClose.addEventListener("click", closeHelpDialog);
       btnReset.addEventListener("click", openResetDialog);
@@ -2531,6 +2740,9 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
       elResetModal.addEventListener("click", (e) => {
         if (e.target === elResetModal) closeResetDialog();
       });
+      elRulesModal.addEventListener("click", (e) => {
+        if (e.target === elRulesModal) closeRulesDialog();
+      });
       elHelpModal.addEventListener("click", (e) => {
         if (e.target === elHelpModal) closeHelpDialog();
       });
@@ -2555,6 +2767,10 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
             closeResetDialog();
             return;
           }
+          if (elRulesModal.classList.contains("open")) {
+            closeRulesDialog();
+            return;
+          }
           if (elHelpModal.classList.contains("open")) {
             closeHelpDialog();
             return;
@@ -2568,6 +2784,7 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
         if (
           elLightbox.classList.contains("open") ||
           elResetModal.classList.contains("open") ||
+          elRulesModal.classList.contains("open") ||
           elHelpModal.classList.contains("open")
         ) {
           return;
