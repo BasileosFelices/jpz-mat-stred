@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Matematické Riskuj!</title>
 
+  <!-- Volitelné fonty (Plus Jakarta Sans + Space Grotesk s českou diakritikou; offline plynule spadne na systémové písmo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+  />
+
   <!-- KaTeX (volitelné CDN — pokud není internet, aplikace automaticky použije vestavěný offline vykreslovač vzorců) -->
   <link
     rel="stylesheet"
@@ -25,104 +33,156 @@
 
   <style>
     /* =====================================================================
-       DESIGN SYSTEM — KLIDNÁ NEUTRÁLNÍ PALETA PRO PROJEKTOR
-       Tmavý režim: teplý matný grafit / tabule (bez neonů a modrých gradientů)
-       Světlý režim: čistý papír s hlubokým inkoustem
+       DESIGN SYSTEM — ŽIVÁ, ČITELNÁ MATEMATICKÁ HRA PRO 9. TŘÍDU & PROJEKTOR
+       4 osobité ediční barvy kategorií (kobalt, terakota, smaragd, okr)
+       + jemná tečkovaná mřížka matematického sešitu + hmatová herní políčka
        ===================================================================== */
     :root {
-      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-sans: "Plus Jakarta Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, -apple-system, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
 
       --q-scale: 1;
 
-      /* Tmavý režim — matný teplý grafit a křídová bílá */
-      --bg-page: #111110;
-      --surface-bar: #161614;
-      --surface-category: #191917;
-      --surface-tile: #1a1a18;
-      --surface-tile-hover: #232320;
-      --surface-tile-played: #131312;
-      --surface-elevated: #1c1c1a;
-      --surface-btn: #1f1f1c;
-      --surface-btn-hover: #2a2a26;
+      /* Tmavý režim — hluboký teplý antracit s jemným tečkováním sešitu */
+      --bg-page: #15171c;
+      --bg-dot: rgba(255, 255, 255, 0.055);
+      --surface-bar: #1b1e25;
+      --surface-tile: #20242d;
+      --surface-tile-played: #171a20;
+      --surface-elevated: #232732;
+      --surface-btn: #252a35;
+      --surface-btn-hover: #2f3543;
 
-      --border-subtle: rgba(244, 243, 239, 0.1);
-      --border-strong: rgba(244, 243, 239, 0.22);
-      --border-tile: rgba(244, 243, 239, 0.12);
-      --border-tile-hover: rgba(244, 243, 239, 0.42);
-      --border-played: rgba(244, 243, 239, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --border-played: rgba(255, 255, 255, 0.07);
 
-      --text-primary: #f4f3ef;
-      --text-secondary: #9c9a92;
-      --text-muted: #6e6c65;
-      --text-points: #f4f3ef;
-      --text-points-played: #45443f;
-      --text-category: #f4f3ef;
+      --text-primary: #f6f5f1;
+      --text-secondary: #a4a9b6;
+      --text-muted: #6f7585;
+      --text-points-played: #4a505e;
 
-      /* Primární invertované tlačítko (vysoký kontrast, nulový šum) */
-      --btn-primary-bg: #f4f3ef;
+      --btn-primary-bg: #f6f5f1;
       --btn-primary-hover: #ffffff;
-      --btn-primary-text: #111110;
+      --btn-primary-text: #15171c;
 
-      /* Jediný tlumený akcent pro aktivní značky a postup */
-      --accent-line: #d49b38;
-      --accent-green: #2ea873;
-      --accent-green-soft: rgba(46, 168, 115, 0.1);
-      --accent-green-border: rgba(46, 168, 115, 0.42);
-      --accent-amber: #e09f2d;
-      --accent-amber-soft: rgba(224, 159, 45, 0.12);
-      --accent-amber-border: rgba(224, 159, 45, 0.42);
-      --accent-red: #e04f4f;
-      --accent-red-soft: rgba(224, 79, 79, 0.14);
-      --accent-red-border: rgba(224, 79, 79, 0.45);
+      /* 4 barvy kategorií — tmavý režim (vysoký kontrast na projektoru, bez fialové/neonu) */
+      --c0-solid: #3273dc;
+      --c0-text: #7db4ff;
+      --c0-tint: rgba(50, 115, 220, 0.12);
+      --c0-tint-hover: rgba(50, 115, 220, 0.22);
+      --c0-border: rgba(125, 180, 255, 0.28);
+      --c0-lip: #2659ad;
 
-      --backdrop: rgba(8, 8, 7, 0.72);
+      --c1-solid: #d9573b;
+      --c1-text: #ff947a;
+      --c1-tint: rgba(217, 87, 59, 0.12);
+      --c1-tint-hover: rgba(217, 87, 59, 0.22);
+      --c1-border: rgba(255, 148, 122, 0.28);
+      --c1-lip: #a93f28;
+
+      --c2-solid: #169472;
+      --c2-text: #56ddb7;
+      --c2-tint: rgba(22, 148, 114, 0.12);
+      --c2-tint-hover: rgba(22, 148, 114, 0.22);
+      --c2-border: rgba(86, 221, 183, 0.28);
+      --c2-lip: #0f7056;
+
+      --c3-solid: #c98316;
+      --c3-text: #f9c65c;
+      --c3-tint: rgba(201, 131, 22, 0.12);
+      --c3-tint-hover: rgba(201, 131, 22, 0.22);
+      --c3-border: rgba(249, 198, 92, 0.28);
+      --c3-lip: #9c640d;
+
+      /* Sémantické stavy */
+      --accent-green: #22b07d;
+      --accent-green-soft: rgba(34, 176, 125, 0.12);
+      --accent-green-border: rgba(34, 176, 125, 0.45);
+      --accent-amber: #f0a830;
+      --accent-amber-soft: rgba(240, 168, 48, 0.14);
+      --accent-amber-border: rgba(240, 168, 48, 0.45);
+      --accent-red: #e54d4d;
+      --accent-red-soft: rgba(229, 77, 77, 0.16);
+      --accent-red-border: rgba(229, 77, 77, 0.48);
+
+      --backdrop: rgba(10, 12, 16, 0.74);
+
+      /* Aktivní barva pro celoobrazovkový příklad (přepisuje JS podle kategorie) */
+      --active-solid: var(--c0-solid);
+      --active-text: var(--c0-text);
+      --active-tint: var(--c0-tint);
+      --active-border: var(--c0-border);
     }
 
     html[data-theme="light"] {
-      --bg-page: #f4f3ef;
-      --surface-bar: #fbfaf7;
-      --surface-category: #191917;
+      --bg-page: #f5f4ef;
+      --bg-dot: rgba(24, 27, 36, 0.065);
+      --surface-bar: #ffffff;
       --surface-tile: #ffffff;
-      --surface-tile-hover: #fbfaf6;
-      --surface-tile-played: #ebe9e2;
-      --surface-elevated: #ecebe4;
-      --surface-btn: #ecebe4;
-      --surface-btn-hover: #e1dfd6;
+      --surface-tile-played: #eae8e0;
+      --surface-elevated: #eeece4;
+      --surface-btn: #eeece4;
+      --surface-btn-hover: #e2dfd5;
 
-      --border-subtle: rgba(25, 25, 23, 0.11);
-      --border-strong: rgba(25, 25, 23, 0.24);
-      --border-tile: rgba(25, 25, 23, 0.13);
-      --border-tile-hover: rgba(25, 25, 23, 0.48);
-      --border-played: rgba(25, 25, 23, 0.08);
+      --border-subtle: rgba(24, 27, 36, 0.11);
+      --border-strong: rgba(24, 27, 36, 0.24);
+      --border-played: rgba(24, 27, 36, 0.1);
 
-      --text-primary: #181816;
-      --text-secondary: #5c5b55;
-      --text-muted: #828078;
-      --text-points: #181816;
-      --text-points-played: #a4a29a;
-      --text-category: #f4f3ef;
+      --text-primary: #181b24;
+      --text-secondary: #565c6b;
+      --text-muted: #7c8291;
+      --text-points-played: #a2a6b0;
 
-      --btn-primary-bg: #181816;
-      --btn-primary-hover: #2d2d29;
-      --btn-primary-text: #fbfaf7;
+      --btn-primary-bg: #181b24;
+      --btn-primary-hover: #2c3140;
+      --btn-primary-text: #ffffff;
 
-      --accent-line: #b47b19;
-      --accent-green: #15804d;
-      --accent-green-soft: rgba(21, 128, 77, 0.08);
-      --accent-green-border: rgba(21, 128, 77, 0.36);
-      --accent-amber: #b4690e;
-      --accent-amber-soft: rgba(180, 105, 14, 0.1);
-      --accent-amber-border: rgba(180, 105, 14, 0.38);
-      --accent-red: #c92a2a;
-      --accent-red-soft: rgba(201, 42, 42, 0.1);
-      --accent-red-border: rgba(201, 42, 42, 0.4);
+      /* 4 barvy kategorií — světlý režim (syté, čisté, čitelné z dálky) */
+      --c0-solid: #255bc4;
+      --c0-text: #1d4bb0;
+      --c0-tint: #f2f6ff;
+      --c0-tint-hover: #e5eeff;
+      --c0-border: rgba(37, 91, 196, 0.26);
+      --c0-lip: #b8cdf5;
 
-      --backdrop: rgba(24, 24, 22, 0.48);
+      --c1-solid: #cf4a2e;
+      --c1-text: #b83b20;
+      --c1-tint: #fff4f1;
+      --c1-tint-hover: #ffe6df;
+      --c1-border: rgba(207, 74, 46, 0.26);
+      --c1-lip: #f3c1b5;
+
+      --c2-solid: #118264;
+      --c2-text: #0c6e53;
+      --c2-tint: #effaf6;
+      --c2-tint-hover: #ddf4ec;
+      --c2-border: rgba(17, 130, 100, 0.26);
+      --c2-lip: #addfce;
+
+      --c3-solid: #bf760c;
+      --c3-text: #9c5d05;
+      --c3-tint: #fff8eb;
+      --c3-tint-hover: #ffefd2;
+      --c3-border: rgba(191, 118, 12, 0.28);
+      --c3-lip: #f1d4a3;
+
+      --accent-green: #128057;
+      --accent-green-soft: rgba(18, 128, 87, 0.08);
+      --accent-green-border: rgba(18, 128, 87, 0.36);
+      --accent-amber: #b86c08;
+      --accent-amber-soft: rgba(184, 108, 8, 0.1);
+      --accent-amber-border: rgba(184, 108, 8, 0.38);
+      --accent-red: #cc2b2b;
+      --accent-red-soft: rgba(204, 43, 43, 0.1);
+      --accent-red-border: rgba(204, 43, 43, 0.4);
+
+      --backdrop: rgba(24, 27, 36, 0.5);
     }
 
     /* =====================================================================
@@ -139,6 +199,8 @@
       font-family: var(--font-sans);
       color: var(--text-primary);
       background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -167,14 +229,34 @@
 
     .brand {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 12px;
       min-width: 0;
     }
 
+    /* Drobná 4-barevná značka mřížky Riskuj */
+    .brand-mark {
+      display: grid;
+      grid-template-columns: repeat(2, 9px);
+      grid-template-rows: repeat(2, 9px);
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark span {
+      border-radius: 2px;
+      display: block;
+    }
+
+    .brand-mark span:nth-child(1) { background: var(--c0-solid); }
+    .brand-mark span:nth-child(2) { background: var(--c1-solid); }
+    .brand-mark span:nth-child(3) { background: var(--c2-solid); }
+    .brand-mark span:nth-child(4) { background: var(--c3-solid); }
+
     .brand-title {
       margin: 0;
-      font-size: clamp(1.1rem, 1.6vw, 1.38rem);
+      font-family: var(--font-display);
+      font-size: clamp(1.18rem, 1.7vw, 1.48rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       white-space: nowrap;
@@ -197,7 +279,7 @@
 
     .progress-text {
       font-size: 0.9rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
     }
@@ -208,9 +290,9 @@
     }
 
     .progress-track {
-      width: 104px;
-      height: 4px;
-      border-radius: 2px;
+      width: 112px;
+      height: 6px;
+      border-radius: 999px;
       background: var(--border-subtle);
       overflow: hidden;
     }
@@ -218,8 +300,9 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--text-primary);
-      transition: width 0.3s ease;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c0-solid), var(--c2-solid));
+      transition: width 0.35s ease;
     }
 
     .topbar-actions {
@@ -247,7 +330,7 @@
     }
 
     /* =====================================================================
-       JEDNOTNÝ SYSTÉM TLAČÍTEK (JEDEN TVAR, JEDNA VÝŠKA, ČISTÉ HRANY)
+       JEDNOTNÝ SYSTÉM TLAČÍTEK
        ===================================================================== */
     button {
       font-family: inherit;
@@ -258,7 +341,7 @@
     }
 
     button:focus-visible {
-      outline: 2px solid var(--accent-line);
+      outline: 2px solid var(--c3-solid);
       outline-offset: 2px;
     }
 
@@ -275,7 +358,7 @@
       background: var(--surface-btn);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
-      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, opacity 0.14s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, opacity 0.14s ease, filter 0.14s ease;
       white-space: nowrap;
     }
 
@@ -306,6 +389,17 @@
 
     .btn-primary:hover:not(:disabled) {
       background: var(--btn-primary-hover);
+      border-color: transparent;
+    }
+
+    .btn-accent {
+      background: var(--active-solid);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      filter: brightness(1.1);
       border-color: transparent;
     }
 
@@ -356,7 +450,7 @@
       border: none;
       border-radius: 0;
       height: 38px;
-      padding: 0 11px;
+      padding: 0 12px;
       background: transparent;
     }
 
@@ -383,12 +477,12 @@
     }
 
     /* =====================================================================
-       HERNÍ TABULKA 4×4
+       HERNÍ TABULKA 4×4 — BAREVNĚ ROZLIŠENÉ SLOUPCE & HMATOVÁ POLÍČKA
        ===================================================================== */
     .board-container {
       flex: 1 1 auto;
       min-height: 0;
-      padding: clamp(14px, 2.2vh, 28px) clamp(16px, 2.5vw, 36px) clamp(16px, 2.4vh, 30px);
+      padding: clamp(14px, 2.2vh, 26px) clamp(16px, 2.5vw, 36px) clamp(16px, 2.4vh, 28px);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -401,11 +495,11 @@
       gap: 16px;
       padding: 12px 20px;
       border-radius: var(--radius-md);
-      background: var(--surface-elevated);
+      background: var(--surface-bar);
       border: 1px solid var(--accent-green-border);
       border-left: 4px solid var(--accent-green);
       color: var(--text-primary);
-      font-weight: 600;
+      font-weight: 700;
       flex: 0 0 auto;
     }
 
@@ -418,25 +512,59 @@
       min-height: 0;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: minmax(60px, auto) repeat(4, minmax(0, 1fr));
-      gap: clamp(10px, 1.3vw, 18px);
+      grid-template-rows: minmax(64px, auto) repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.35vw, 18px);
+    }
+
+    /* Mapování barev pro 4 kategorie */
+    .cat-0 {
+      --col-solid: var(--c0-solid);
+      --col-text: var(--c0-text);
+      --col-tint: var(--c0-tint);
+      --col-tint-hover: var(--c0-tint-hover);
+      --col-border: var(--c0-border);
+      --col-lip: var(--c0-lip);
+    }
+    .cat-1 {
+      --col-solid: var(--c1-solid);
+      --col-text: var(--c1-text);
+      --col-tint: var(--c1-tint);
+      --col-tint-hover: var(--c1-tint-hover);
+      --col-border: var(--c1-border);
+      --col-lip: var(--c1-lip);
+    }
+    .cat-2 {
+      --col-solid: var(--c2-solid);
+      --col-text: var(--c2-text);
+      --col-tint: var(--c2-tint);
+      --col-tint-hover: var(--c2-tint-hover);
+      --col-border: var(--c2-border);
+      --col-lip: var(--c2-lip);
+    }
+    .cat-3 {
+      --col-solid: var(--c3-solid);
+      --col-text: var(--c3-text);
+      --col-tint: var(--c3-tint);
+      --col-tint-hover: var(--c3-tint-hover);
+      --col-border: var(--c3-border);
+      --col-lip: var(--c3-lip);
     }
 
     .category-header {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: clamp(12px, 1.4vh, 18px) 16px;
       border-radius: var(--radius-md);
-      background: var(--surface-category);
-      color: var(--text-category);
-      border: 1px solid var(--border-strong);
-      font-size: clamp(1.05rem, 1.65vw, 1.48rem);
+      background: var(--col-solid);
+      color: #ffffff;
+      border-bottom: 4px solid rgba(0, 0, 0, 0.22);
+      font-family: var(--font-display);
+      font-size: clamp(1.08rem, 1.7vw, 1.52rem);
       font-weight: 700;
       line-height: 1.2;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.015em;
     }
 
     .tile {
@@ -450,36 +578,41 @@
       padding: 14px;
       border-radius: var(--radius-md);
       background: var(--surface-tile);
-      border: 1px solid var(--border-tile);
+      background-image: linear-gradient(180deg, var(--col-tint), transparent 85%);
+      border: 1.5px solid var(--col-border);
+      border-bottom: 4px solid var(--col-lip);
       transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.16s ease;
       user-select: none;
     }
 
     .tile:hover {
-      transform: translateY(-2px);
-      background: var(--surface-tile-hover);
-      border-color: var(--border-tile-hover);
+      transform: translateY(-3px);
+      background-image: linear-gradient(180deg, var(--col-tint-hover), var(--col-tint));
+      border-color: var(--col-solid);
+      border-bottom-color: var(--col-solid);
     }
 
     .tile:active {
-      transform: translateY(0);
+      transform: translateY(1px);
+      border-bottom-width: 2px;
     }
 
     .tile-points {
-      font-size: clamp(2.3rem, 5vw, 4.6rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.2vw, 4.7rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
       line-height: 1;
-      color: var(--text-points);
+      color: var(--col-text);
       font-variant-numeric: tabular-nums;
     }
 
     .tile-meta {
       position: absolute;
-      bottom: clamp(10px, 1.3vh, 16px);
-      right: clamp(12px, 1.4vw, 18px);
-      font-size: clamp(0.8rem, 0.95vw, 0.92rem);
-      font-weight: 500;
+      bottom: clamp(10px, 1.2vh, 15px);
+      right: clamp(12px, 1.3vw, 17px);
+      font-size: clamp(0.78rem, 0.92vw, 0.9rem);
+      font-weight: 600;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -487,8 +620,8 @@
     .tile-played-badge {
       display: none;
       position: absolute;
-      top: clamp(10px, 1.3vh, 16px);
-      left: clamp(12px, 1.4vw, 18px);
+      top: clamp(10px, 1.2vh, 15px);
+      left: clamp(12px, 1.3vw, 17px);
       align-items: center;
       gap: 5px;
       font-size: clamp(0.76rem, 0.9vw, 0.88rem);
@@ -496,15 +629,18 @@
       color: var(--text-muted);
     }
 
-    /* Odehrané políčko — zřetelně utlumené, ale bez vizuálního hluku */
+    /* Odehrané políčko — „zamáčknuté“ dovnitř, bez barevného akcentu */
     .tile.played {
       background: var(--surface-tile-played);
-      border-color: var(--border-played);
-      border-style: dashed;
+      background-image: none;
+      border: 1.5px dashed var(--border-played);
+      border-bottom: 1.5px dashed var(--border-played);
+      opacity: 0.72;
     }
 
     .tile.played:hover {
       transform: translateY(-1px);
+      opacity: 0.96;
       border-style: solid;
       border-color: var(--border-strong);
       background: var(--surface-tile);
@@ -513,7 +649,7 @@
     .tile.played .tile-points {
       color: var(--text-points-played);
       text-decoration: line-through;
-      text-decoration-thickness: 2px;
+      text-decoration-thickness: 2.5px;
     }
 
     .tile.played .tile-meta {
@@ -533,7 +669,9 @@
       z-index: 100;
       display: none;
       flex-direction: column;
-      background: var(--bg-page);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
       color: var(--text-primary);
     }
 
@@ -547,7 +685,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Horní lišta příkladu */
+    /* Horní lišta příkladu s barevným akcentem vybrané kategorie */
     .q-topbar {
       flex: 0 0 auto;
       display: flex;
@@ -555,7 +693,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
-      min-height: 68px;
+      min-height: 70px;
       padding: 10px clamp(16px, 2.5vw, 36px);
       background: var(--surface-bar);
       border-bottom: 1px solid var(--border-subtle);
@@ -570,25 +708,29 @@
 
     .q-breadcrumb {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px 12px;
-      font-size: clamp(1rem, 1.45vw, 1.3rem);
+      gap: 10px;
+      font-size: clamp(1rem, 1.4vw, 1.25rem);
     }
 
-    .q-category-name {
+    .q-category-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--active-solid);
+      color: #ffffff;
+      font-family: var(--font-display);
       font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.015em;
-    }
-
-    .q-sep {
-      color: var(--text-muted);
+      letter-spacing: -0.01em;
     }
 
     .q-points-label {
+      font-family: var(--font-display);
       font-weight: 700;
-      color: var(--accent-line);
+      font-size: clamp(1.1rem, 1.55vw, 1.4rem);
+      color: var(--active-text);
       font-variant-numeric: tabular-nums;
     }
 
@@ -596,7 +738,7 @@
       display: none;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: var(--radius-sm);
       background: var(--surface-elevated);
       border: 1px solid var(--border-strong);
@@ -625,9 +767,9 @@
       padding: 0 16px;
       border-radius: var(--radius-sm);
       background: var(--bg-page);
-      border: 1px solid var(--border-strong);
-      font-family: var(--font-mono);
-      font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+      border: 1.5px solid var(--border-strong);
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.3vw, 2.05rem);
       font-weight: 700;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -671,11 +813,11 @@
       gap: 6px;
     }
 
-    /* Průběhová linka času přes celou šířku tabule */
+    /* Průběhová linka času v barvě aktuální kategorie přes celou tabuli */
     .timer-bar-track {
       flex: 0 0 auto;
       width: 100%;
-      height: 4px;
+      height: 5px;
       background: var(--border-subtle);
       overflow: hidden;
     }
@@ -683,7 +825,7 @@
     .timer-bar-fill {
       height: 100%;
       width: 100%;
-      background: var(--text-primary);
+      background: var(--active-solid);
       transition: width 0.25s linear, background-color 0.25s ease;
     }
 
@@ -768,7 +910,7 @@
       height: auto;
       object-fit: contain;
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
+      border: 1.5px solid var(--border-strong);
       background: #ffffff;
       padding: 12px;
       cursor: zoom-in;
@@ -777,6 +919,7 @@
 
     .media-img:hover {
       transform: scale(1.015);
+      border-color: var(--active-solid);
     }
 
     /* Nápověda */
@@ -795,9 +938,9 @@
     }
 
     .box-label {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       letter-spacing: 0.01em;
     }
 
@@ -813,7 +956,7 @@
     /* Řešení */
     .solution-box {
       display: none;
-      padding: clamp(20px, 2.8vh, 30px) clamp(22px, 2.8vw, 34px);
+      padding: clamp(20px, 2.8vh, 28px) clamp(22px, 2.8vw, 34px);
       border-radius: var(--radius-md);
       background: var(--accent-green-soft);
       border: 1px solid var(--accent-green-border);
@@ -829,7 +972,7 @@
 
     .solution-box .box-label {
       color: var(--accent-green);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .answer-highlight {
@@ -837,7 +980,7 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-primary);
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .solution-body {
@@ -913,7 +1056,8 @@
 
     .dialog-title {
       margin: 0 0 10px 0;
-      font-size: 1.2rem;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
@@ -962,7 +1106,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(8, 8, 7, 0.92);
+      background: rgba(10, 12, 16, 0.92);
       cursor: zoom-out;
     }
 
@@ -1080,6 +1224,9 @@
     <!-- Horní lišta tabulky -->
     <header class="topbar">
       <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
         <h1 class="brand-title" id="app-title">Matematické Riskuj!</h1>
         <span class="brand-subtitle" id="app-subtitle"></span>
       </div>
@@ -1131,8 +1278,8 @@
     <!-- Hlavní 4×4 tabulka -->
     <main class="board-container">
       <div class="complete-banner" id="complete-banner" role="status">
-        <span>Všech 16 příkladů bylo odehráno.</span>
-        <button class="btn btn-primary" id="btn-reset-banner" type="button">Spustit novou hru</button>
+        <span>Všech 16 příkladů bylo odehráno!</span>
+        <button class="btn btn-success" id="btn-reset-banner" type="button">Spustit novou hru</button>
       </div>
 
       <section class="board-grid" id="board-grid" aria-label="Herní tabulka Riskuj">
@@ -1153,8 +1300,7 @@
         </button>
 
         <div class="q-breadcrumb">
-          <span class="q-category-name" id="modal-category-badge">Kategorie</span>
-          <span class="q-sep" aria-hidden="true">/</span>
+          <span class="q-category-pill" id="modal-category-badge">Kategorie</span>
           <span class="q-points-label" id="modal-points-badge">100 bodů</span>
           <span class="q-played-tag" id="modal-played-badge">Odehráno</span>
         </div>
@@ -1172,7 +1318,7 @@
         </div>
 
         <div class="timer-controls">
-          <button class="btn btn-primary" id="btn-timer-toggle" type="button" title="Spustit / pozastavit (Mezerník)">
+          <button class="btn btn-accent" id="btn-timer-toggle" type="button" title="Spustit / pozastavit (Mezerník)">
             Spustit
           </button>
           <button class="btn" id="btn-timer-minus" type="button" title="Ubrat 30 sekund (−)">−30 s</button>
@@ -1314,15 +1460,15 @@
       encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" width="380" height="220">
           <rect width="380" height="220" fill="#ffffff"/>
-          <polygon points="62,174 328,174 62,42" fill="#f4f3ef" stroke="#181816" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="62" y="154" width="20" height="20" fill="none" stroke="#181816" stroke-width="2"/>
-          <circle cx="72" cy="164" r="2.2" fill="#181816"/>
-          <text x="40" y="186" font-family="sans-serif" font-size="18" font-weight="700" fill="#181816">C</text>
-          <text x="336" y="186" font-family="sans-serif" font-size="18" font-weight="700" fill="#181816">B</text>
-          <text x="40" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#181816">A</text>
-          <text x="166" y="202" font-family="sans-serif" font-size="18" font-weight="600" fill="#181816">a = 12 cm</text>
-          <text x="14" y="116" font-family="sans-serif" font-size="18" font-weight="600" fill="#181816" transform="rotate(-90 28 116)">b = 5 cm</text>
-          <text x="200" y="94" font-family="sans-serif" font-size="19" font-weight="700" fill="#b4690e">c = ?</text>
+          <polygon points="62,174 328,174 62,42" fill="#effaf6" stroke="#181b24" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="62" y="154" width="20" height="20" fill="none" stroke="#181b24" stroke-width="2"/>
+          <circle cx="72" cy="164" r="2.2" fill="#181b24"/>
+          <text x="40" y="186" font-family="sans-serif" font-size="18" font-weight="700" fill="#181b24">C</text>
+          <text x="336" y="186" font-family="sans-serif" font-size="18" font-weight="700" fill="#181b24">B</text>
+          <text x="40" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#181b24">A</text>
+          <text x="166" y="202" font-family="sans-serif" font-size="18" font-weight="700" fill="#0c6e53">a = 12 cm</text>
+          <text x="14" y="116" font-family="sans-serif" font-size="18" font-weight="700" fill="#0c6e53" transform="rotate(-90 28 116)">b = 5 cm</text>
+          <text x="200" y="94" font-family="sans-serif" font-size="19" font-weight="700" fill="#cf4a2e">c = ?</text>
         </svg>`
       );
 
@@ -1948,6 +2094,14 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
         btnFontUp.disabled = state.questionScale >= 1.4;
       }
 
+      function applyActiveCategoryAccent(catIdx) {
+        const idx = catIdx % 4;
+        elQuestionScreen.style.setProperty("--active-solid", `var(--c${idx}-solid)`);
+        elQuestionScreen.style.setProperty("--active-text", `var(--c${idx}-text)`);
+        elQuestionScreen.style.setProperty("--active-tint", `var(--c${idx}-tint)`);
+        elQuestionScreen.style.setProperty("--active-border", `var(--c${idx}-border)`);
+      }
+
       function updateProgressUI() {
         const playedCount = Object.keys(state.played).length;
         elProgressCount.textContent = `${playedCount} / ${totalQuestions}`;
@@ -1968,11 +2122,11 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
           ...GAME_CONFIG.categories.map((c) => c.questions.length)
         );
         elBoardGrid.style.gridTemplateColumns = `repeat(${numCols}, minmax(0, 1fr))`;
-        elBoardGrid.style.gridTemplateRows = `minmax(60px, auto) repeat(${numRows}, minmax(0, 1fr))`;
+        elBoardGrid.style.gridTemplateRows = `minmax(64px, auto) repeat(${numRows}, minmax(0, 1fr))`;
 
-        GAME_CONFIG.categories.forEach((cat) => {
+        GAME_CONFIG.categories.forEach((cat, catIdx) => {
           const header = document.createElement("div");
-          header.className = "category-header";
+          header.className = `category-header cat-${catIdx % 4}`;
           header.textContent = cat.name;
           elBoardGrid.appendChild(header);
         });
@@ -1990,7 +2144,7 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
             const isPlayed = Boolean(state.played[id]);
             const tile = document.createElement("button");
             tile.type = "button";
-            tile.className = `tile${isPlayed ? " played" : ""}`;
+            tile.className = `tile cat-${catIdx % 4}${isPlayed ? " played" : ""}`;
             tile.dataset.id = id;
             tile.setAttribute(
               "aria-label",
@@ -2127,10 +2281,10 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
 
         if (timerRunning) {
           btnTimerToggle.innerHTML = `${SVG_ICONS.pause}<span>Pozastavit</span>`;
-          btnTimerToggle.classList.remove("btn-primary");
+          btnTimerToggle.classList.remove("btn-accent");
         } else {
           btnTimerToggle.innerHTML = `${SVG_ICONS.play}<span>${rem === 0 ? "Znovu spustit" : "Spustit"}</span>`;
-          btnTimerToggle.classList.add("btn-primary");
+          btnTimerToggle.classList.add("btn-accent");
         }
       }
 
@@ -2220,6 +2374,7 @@ Modrých bylo $12$, červených $12 + 8 = 20$, celkem $32$ kuliček.`,
           };
         }
 
+        applyActiveCategoryAccent(q.catIdx);
         elModalCategory.textContent = q.categoryName;
         elModalPoints.textContent = `${q.points} bodů`;
 
